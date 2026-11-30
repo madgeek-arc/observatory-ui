@@ -112,7 +112,6 @@ export interface IndicatorView {
   selector?: IndicatorViewSelector;
   fullWidth: boolean;
   format: IndicatorFormat;
-  allowedSeriesAggregations: string[];
 }
 
 export interface ExploreIndicatorConfig {
@@ -123,4 +122,6 @@ export interface ExploreIndicatorConfig {
   views: IndicatorView[];
   format: IndicatorFormat;
   presetFilters?: Record<string, string[]>;
+  allowedSeriesAggregations: string[];
+  allowedAllCountriesAggregations: string[];
 }

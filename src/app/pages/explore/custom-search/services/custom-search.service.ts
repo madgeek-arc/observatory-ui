@@ -21,13 +21,14 @@ export interface IndicatorPresetQueryRequest {
   yearFrom: number;
   yearTo: number;
   seriesAggregations: string[];
+  allCountriesAggregations?: string[];
 }
 
 export interface IndicatorQueryResponse {
   metadata: { indicatorCode: string; label: string; valueType: string; unit: string; aggregation: string };
   dimensions: string[];
   data: { dimensions: Record<string, string>; value: number | string | boolean | null; total?: number }[];
-  summary: { dimensions: { aggregation: string; country?: string }; value: number | null }[];
+  allCountries?: { dimensions: { period: string; aggregation: string }; value: number | null; memberCount: number }[];
   exclusions?: { period: string; dimension: string; member: string; reason: string }[];
 }
 
@@ -77,9 +78,6 @@ export const hasNumericValue = (response: IndicatorQueryResponse | undefined): b
 /** The years the backend has data for — the only choices in the Time period selects. */
 export const AVAILABLE_YEARS: readonly number[] = [2021, 2022, 2023, 2024];
 
-/** A query that hasn't answered after 3 minutes is treated as failed, so the card shows
- *  "Couldn't load data." instead of a spinner that never stops. */
-const QUERY_TIMEOUT_MS = 3 * 60 * 1000;
 
 @Injectable({providedIn: 'root'})
 export class CustomSearchService {
@@ -112,9 +110,7 @@ export class CustomSearchService {
   }
 
   queryIndicator(id: string, request: IndicatorPresetQueryRequest): Observable<IndicatorQueryResponse> {
-    return this.httpClient
-      .post<IndicatorQueryResponse>(this.base + `/indicators/presets/${id}/query`, request)
-      .pipe(timeout(QUERY_TIMEOUT_MS));
+    return this.httpClient.post<IndicatorQueryResponse>(this.base + `/indicators/presets/${id}/query`, request);
   }
 
   queryIndicatorState(params: Signal<{id: string; request: IndicatorPresetQueryRequest }>

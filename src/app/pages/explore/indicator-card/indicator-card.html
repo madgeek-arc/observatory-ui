@@ -206,19 +206,21 @@
   </div>
 
   @if (!needsCountrySelection()) {
-    @if (summaryRow(); as summary) {
-      @if (summary.euAverage !== undefined || summary.median !== undefined) {
-        <div class="uk-card-footer" style="border-top: 1px solid #eee;">
-          <div class="uk-flex uk-flex-middle" style="gap: 12px;">
-            @if (summary.euAverage !== undefined) {
-              <span class="uk-text-small"><span class="uk-text-meta">EU average: </span> <span class="uk-text-bold">{{ summary.euAverage }}</span></span>
-            }
-            @if (summary.median !== undefined) {
-              <span class="uk-text-small"><span class="uk-text-meta">{{ summary.medianLabel }}: </span> <span class="uk-text-bold">{{ summary.median }}</span></span>
-            }
-          </div>
+    @let summary = summaryRow();
+    @if ((summary && (summary.euAverage !== undefined || summary.median !== undefined)) || advancedAnalyticsUnavailable()) {
+      <div class="uk-card-footer" style="border-top: 1px solid #eee;">
+        <div class="uk-flex uk-flex-middle" style="gap: 12px;">
+          @if (advancedAnalyticsUnavailable()) {
+            <span class="uk-text-small uk-text-meta">Advanced analytics are not available for this indicator</span>
+          }
+          @if (summary && summary.euAverage !== undefined) {
+            <span class="uk-text-small"><span class="uk-text-meta">EU average ({{ summary.year }}): </span> <span class="uk-text-bold">{{ summary.euAverage }}</span></span>
+          }
+          @if (summary && summary.median !== undefined) {
+            <span class="uk-text-small"><span class="uk-text-meta">EU median ({{ summary.year }}): </span> <span class="uk-text-bold">{{ summary.median }}</span></span>
+          }
         </div>
-      }
+      </div>
     }
   }
 </div>

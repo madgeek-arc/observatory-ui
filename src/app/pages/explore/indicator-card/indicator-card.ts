@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, Signal, signal } from "@angular/core";
+import { Component, computed, inject, input, output, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { of } from "rxjs";
 import { catchError, map, switchMap } from "rxjs/operators";
@@ -124,23 +124,6 @@ export function resolveCardViewKind(
   return RENDER_STYLE_TO_VIEW[renderStyle];
 }
 
-/** Middle value of the sorted list; with an even count, the average of the two middle ones. */
-function medianOf(values: number[]): number | undefined {
-  if (values.length === 0) {
-    return undefined;
-  }
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-
-function averageOf(values: number[]): number | undefined {
-  if (values.length === 0) {
-    return undefined;
-  }
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
 @Component({
   selector: 'app-indicator-card',
   templateUrl: './indicator-card.html',
@@ -195,90 +178,73 @@ export class IndicatorCard {
   readonly format = computed<IndicatorFormat>(() => this.currentView()?.format ?? this.indicator().format);
 
   readonly aggregations = computed<string[]>(() => {
-    const allowed = this.currentView()?.allowedSeriesAggregations ?? [];
+    const allowed = this.indicator().allowedAllCountriesAggregations;
     return [
       ...(this.customSearchService.showEuAverage() ? ['AVG'] : []),
       ...(this.customSearchService.showMedianValues() ? ['MEDIAN'] : [])
     ].filter(aggregation => allowed.includes(aggregation));
   });
 
-  /** EU average: always all EU countries, a fixed reference. */
-  private readonly averageParams = computed(() => ({
+  /** An analytics box is ticked, but the backend allows no all-countries aggregation for this indicator. */
+  readonly advancedAnalyticsUnavailable = computed(() =>
+    (this.customSearchService.showEuAverage() || this.customSearchService.showMedianValues())
+    && this.indicator().allowedAllCountriesAggregations.length === 0
+  );
+
+  /** What the footer fetches: AVG and MEDIAN together as soon as either box is ticked,
+   *  so ticking the second box doesn't send another call. */
+  private readonly requestedAggregations = computed(
+    () => {
+      const anyTicked = this.customSearchService.showEuAverage() || this.customSearchService.showMedianValues();
+      const allowed = this.indicator().allowedAllCountriesAggregations;
+      return anyTicked ? ['AVG', 'MEDIAN'].filter(aggregation => allowed.includes(aggregation)) : [];
+    },
+    { equal: (a, b) => a.join() === b.join() }
+  );
+
+  /** EU average / median: the backend aggregates over all EU countries, whatever Geography is set to. */
+  private readonly allCountriesParams = computed(() => ({
     id: this.indicator().id,
     request: {
       countries: [],
       yearFrom: this.customSearchService.startYear(),
       yearTo: this.customSearchService.endYear(),
-      seriesAggregations: this.aggregations().filter(aggregation => aggregation === 'AVG')
+      seriesAggregations: [],
+      allCountriesAggregations: this.requestedAggregations()
     } as IndicatorPresetQueryRequest
   }));
 
-  /** Median: follows Geography. "All EU" gives the EU median, "Select" gives the median of the picked countries. */
-  private readonly medianParams = computed(() => ({
-    id: this.indicator().id,
-    request: {
-      countries: this.customSearchService.geographyScope() === 'all'
-        ? []
-        : [...this.customSearchService.selectedCountryIds()],
-      yearFrom: this.customSearchService.startYear(),
-      yearTo: this.customSearchService.endYear(),
-      seriesAggregations: this.aggregations().filter(aggregation => aggregation === 'MEDIAN')
-    } as IndicatorPresetQueryRequest
-  }));
-
-  private readonly averageSummary = this.summaryFor(this.averageParams);
-  private readonly medianSummary = this.summaryFor(this.medianParams);
-
-  /** The backend's summary for one request, or undefined when its aggregation is off or the call failed.
+  /** The backend's per-year all-countries values, or undefined when nothing is ticked or the call failed.
    *  switchMap drops an older in-flight call when the params change, so a slow old answer can't win. */
-  private summaryFor(params: Signal<{ id: string; request: IndicatorPresetQueryRequest }>) {
-    return toSignal(
-      toObservable(params).pipe(
-        switchMap(({ id, request }) =>
-          request.seriesAggregations.length === 0
-            ? of(undefined)
-            : this.customSearchService.queryIndicator(id, request).pipe(
-                map(response => response.summary),
-                catchError(() => of(undefined))
-              )
-        )
+  private readonly allCountries = toSignal(
+    toObservable(this.allCountriesParams).pipe(
+      switchMap(({ id, request }) =>
+        (request.allCountriesAggregations ?? []).length === 0
+          ? of(undefined)
+          : this.customSearchService.queryIndicator(id, request).pipe(
+              map(response => response.allCountries),
+              catchError(() => of(undefined))
+            )
       )
-    );
-  }
+    )
+  );
 
-  /** Formatted EU average / median for the row under the card — undefined values are not shown. */
+  /** Formatted EU average / median of the end year for the row under the card — undefined values are not shown. */
   readonly summaryRow = computed(() => {
-    const averageSummary = this.averageSummary();
-    const medianSummary = this.medianSummary();
-    if (!averageSummary && !medianSummary) {
+    const allCountries = this.allCountries();
+    if (!allCountries) {
       return undefined;
     }
-    const aggregations = this.aggregations();
-    const format = this.format();
+    const year = String(this.customSearchService.endYear());
+    const valueFor = (aggregation: string) => formatIfNumber(
+      allCountries.find(s => s.dimensions.period === year && s.dimensions.aggregation === aggregation)?.value,
+      this.format()
+    );
+    const shown = this.aggregations();   // ticked AND supported
     return {
-      euAverage: aggregations.includes('AVG')
-        ? formatIfNumber(
-            averageOf(
-              (averageSummary ?? [])
-                .filter(s => s.dimensions.aggregation === 'AVG')
-                .map(s => s.value)
-                .filter((value): value is number => typeof value === 'number')
-            ),
-            format
-          )
-        : undefined,
-      median: aggregations.includes('MEDIAN')
-        ? formatIfNumber(
-            medianOf(
-              (medianSummary ?? [])
-                .filter(s => s.dimensions.aggregation === 'MEDIAN')
-                .map(s => s.value)
-                .filter((value): value is number => typeof value === 'number')
-            ),
-            format
-          )
-        : undefined,
-      medianLabel: this.customSearchService.geographyScope() === 'all' ? 'EU median' : 'Median (selected countries)'
+      year,
+      euAverage: shown.includes('AVG') ? valueFor('AVG') : undefined,
+      median: shown.includes('MEDIAN') ? valueFor('MEDIAN') : undefined
     };
   });
 
