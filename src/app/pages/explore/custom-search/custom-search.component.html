@@ -23,13 +23,15 @@
                   (click)="viewMode.set('dashboard')">
             Dashboard
           </button>
-          <button type="button"
-                  [class]="viewMode() === 'matrix' ? 'uk-button uk-button-secondary uk-button-small' : 'uk-button eos-btn--ghost uk-button-small'"
-                  (click)="viewMode.set('matrix')">
-            Matrix
-          </button>
+          <!-- TODO(custom-search): re-enable when the matrix view is ready -->
+          <span uk-tooltip="title: Coming soon">
+            <button type="button" class="uk-button eos-btn--ghost uk-button-small" disabled>
+              Matrix
+            </button>
+          </span>
         </div>
 
+        <!-- TODO(custom-search): re-enable when saved views / share / export are implemented
         <button type="button" class="uk-button uk-button-secondary uk-button-small">
           Saved views
           @if (savedViews().length > 0) {
@@ -40,6 +42,7 @@
         </button>
         <button type="button" class="uk-button uk-button-default uk-button-small">Share link</button>
         <button type="button" class="uk-button uk-button-primary uk-button-small">Export report</button>
+        -->
       </div>
 
     </div>
@@ -195,21 +198,17 @@
           <span class="uk-text-bold uk-text-small">Advanced analytics</span>
         </div>
 
-        <label class="uk-flex uk-flex-middle uk-margin-small-bottom" style="gap: 8px;" [attr.uk-tooltip]="euAverageAllowed()
-        ? null : 'title: None of the selected indicators support EU average; pos: top'">
+        <label class="uk-flex uk-flex-middle uk-margin-small-bottom" style="gap: 8px;">
           <input class="uk-checkbox" type="checkbox"
                  [checked]="showEuAverage()"
-                 [disabled]="!euAverageAllowed()"
                  (change)="showEuAverage.set(!showEuAverage())">
-          <span class="uk-text-small" [class.uk-text-muted]="!euAverageAllowed()">Show EU Average</span>
+          <span class="uk-text-small">Show EU Average</span>
         </label>
-        <label class="uk-flex uk-flex-middle" style="gap: 8px;" [attr.uk-tooltip]="medianAllowed()
-        ? null : 'title: None of the selected indicators support median values; pos: top'">
+        <label class="uk-flex uk-flex-middle" style="gap: 8px;">
           <input class="uk-checkbox" type="checkbox"
-                 [checked]="showMedianValues() && medianAllowed()"
-                 [disabled]="!medianAllowed()"
+                 [checked]="showMedianValues()"
                  (change)="showMedianValues.set(!showMedianValues())">
-          <span class="uk-text-small" [class.uk-text-muted]="!medianAllowed()">Show Median Values</span>
+          <span class="uk-text-small">Show Median Values</span>
         </label>
 
       </div>
@@ -267,12 +266,14 @@
           <div class="uk-card card-simple uk-card-small uk-card-body">
             <div class="uk-text-large uk-text-bold">Start a custom search</div>
             <p class="uk-text-small uk-text-meta">
-              Expand a topic in the left rail and tick the indicators you want — or pick up a view you saved earlier.
+              Expand a topic in the left rail and tick the indicators you want.
             </p>
+            <!-- TODO(custom-search): re-enable with saved views
             <div class="uk-flex uk-flex-middle" style="gap: 10px;">
               <button type="button" class="uk-button uk-button-primary">Open a saved view</button>
               <span class="uk-text-small uk-text-meta">or tick indicators on the left to start fresh</span>
             </div>
+            -->
 
             @if (savedViews().length > 0) {
               <div>
