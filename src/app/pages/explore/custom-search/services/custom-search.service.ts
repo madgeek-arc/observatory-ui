@@ -1,10 +1,11 @@
-import { Injectable, Signal, signal } from "@angular/core";
+import { Injectable, Signal, inject, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {environment} from "../../../../../environments/environment";
 import {HttpClient} from "@angular/common/http";
 import {Observable, of} from "rxjs";
 import { ExploreIndicatorConfig} from "../../../../domain/explore-indicators";
 import {catchError, filter, map, startWith, switchMap, scan, timeout} from "rxjs/operators";
+import { IndicatorRequestPriority, IndicatorRequestScheduler } from "./indicator-request-scheduler.service";
 
 interface PreDefinedIndicatorsResponse {
   indicatorPresets: ExploreIndicatorConfig[];
@@ -79,10 +80,14 @@ export const hasNumericValue = (response: IndicatorQueryResponse | undefined): b
 /** The years the backend has data for — the only choices in the Time period selects. */
 export const AVAILABLE_YEARS: readonly number[] = [2021, 2022, 2023, 2024];
 
+/** Indicators that queue behind all the others; every other indicator gets high priority. */
+const NORMAL_PRIORITY_INDICATOR_IDS: ReadonlySet<string> = new Set(['oa-1', 'od-1', 'od-8', 'ost-3', 'ost-4']);
+
 
 @Injectable({providedIn: 'root'})
 export class CustomSearchService {
   private readonly base = environment.API_ENDPOINT;
+  private readonly scheduler = inject(IndicatorRequestScheduler);
 
   readonly showEuAverage = signal(false);
   readonly showMedianValues = signal(false);
@@ -110,8 +115,18 @@ export class CustomSearchService {
     return this.httpClient.put<UserDashboardResponse>(this.base + '/dashboard', items);
   }
 
-  queryIndicator(id: string, request: IndicatorPresetQueryRequest): Observable<IndicatorQueryResponse> {
-    return this.httpClient.post<IndicatorQueryResponse>(this.base + `/indicators/presets/${id}/query`, request);
+  /** Goes through the shared scheduler: at most 5 indicator queries run at once app-wide,
+   *  and identical id + request pairs share one HTTP call. */
+  queryIndicator(
+    id: string,
+    request: IndicatorPresetQueryRequest,
+    priority: IndicatorRequestPriority = NORMAL_PRIORITY_INDICATOR_IDS.has(id) ? 'normal' : 'high'
+  ): Observable<IndicatorQueryResponse> {
+    return this.scheduler.schedule(
+      `${id}|${JSON.stringify(request)}`,
+      this.httpClient.post<IndicatorQueryResponse>(this.base + `/indicators/presets/${id}/query`, request),
+      priority
+    );
   }
 
   queryIndicatorState(params: Signal<{id: string; request: IndicatorPresetQueryRequest }>
