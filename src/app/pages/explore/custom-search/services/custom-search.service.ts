@@ -28,7 +28,8 @@ export interface IndicatorQueryResponse {
   metadata: { indicatorCode: string; label: string; valueType: string; unit: string; aggregation: string };
   dimensions: string[];
   data: { dimensions: Record<string, string>; value: number | string | boolean | null; total?: number }[];
-  allCountries?: { dimensions: { period: string; aggregation: string }; value: number | null; memberCount: number }[];
+  /** dimensions always has period and aggregation; indicators with a selector (e.g. accessStatus) add that dimension too. */
+  allCountries?: { dimensions: Record<string, string>; value: number | null; memberCount: number }[];
   exclusions?: { period: string; dimension: string; member: string; reason: string }[];
 }
 

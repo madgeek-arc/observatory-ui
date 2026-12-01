@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
+import { outputFromObservable, toObservable } from "@angular/core/rxjs-interop";
 import { FormatPercentPipe } from "../../../../shared/pipes/format-percent.pipe";
 import { HighchartsChartModule } from "highcharts-angular";
 import * as Highcharts from "highcharts";
@@ -36,6 +37,9 @@ export class SelectorTrendCardView {
 
   readonly selectedAccessType = signal<string | undefined>(undefined);
   readonly effectiveAccessType = computed(() => this.selectedAccessType() ?? this.accessTypes()[0]);
+
+  /** Tells the parent card which access type is shown, so its EU average / median footer matches. */
+  readonly selectorMemberChange = outputFromObservable(toObservable(this.effectiveAccessType));
 
   private readonly queryParams = computed(() => ({
     id: this.indicatorId(),
@@ -104,6 +108,14 @@ export class SelectorTrendCardView {
       return undefined;
     }
     return series.map(s => ({ label: s.classification, value: s.data[s.data.length - 1] }));
+  });
+
+  /** "Open Access share in 2024": says what the % under the chart is, so it isn't read as a count. */
+  readonly latestSharesCaption = computed(() => {
+    const years = this.years();
+    return years?.length
+      ? `${this.accessTypeLabels()[this.effectiveAccessType()]} share in ${years[years.length - 1]}`
+      : '';
   });
 
   readonly chartOptions = computed<Highcharts.Options | undefined>(() => {

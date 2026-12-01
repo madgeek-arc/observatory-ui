@@ -64,21 +64,24 @@
           <app-selector-trend-card-view
             [indicatorId]="indicator().id"
             [indicatorCode]="indicator().indicatorCode"
-            [dimension]="currentView()?.selector?.dimension ?? ''">
+            [dimension]="currentView()?.selector?.dimension ?? ''"
+            (selectorMemberChange)="selectedSelectorMember.set($event)">
           </app-selector-trend-card-view>
         }
         @case ('access-type-dot-plot') {
           <app-selector-dot-plot-card-view
             [indicatorId]="indicator().id"
             [indicatorCode]="indicator().indicatorCode"
-            [dimension]="currentView()?.selector?.dimension ?? ''">
+            [dimension]="currentView()?.selector?.dimension ?? ''"
+            (selectorMemberChange)="selectedSelectorMember.set($event)">
           </app-selector-dot-plot-card-view>
         }
         @case ('access-type-countries-trend') {
           <app-selector-countries-trend-card-view
             [indicatorId]="indicator().id"
             [indicatorCode]="indicator().indicatorCode"
-            [dimension]="currentView()?.selector?.dimension ?? ''">
+            [dimension]="currentView()?.selector?.dimension ?? ''"
+            (selectorMemberChange)="selectedSelectorMember.set($event)">
           </app-selector-countries-trend-card-view>
         }
         @case ('policy-countries') {
@@ -209,15 +212,15 @@
     @let summary = summaryRow();
     @if ((summary && (summary.euAverage !== undefined || summary.median !== undefined)) || advancedAnalyticsUnavailable()) {
       <div class="uk-card-footer" style="border-top: 1px solid #eee;">
-        <div class="uk-flex uk-flex-middle" style="gap: 12px;">
+        <div class="uk-flex uk-flex-middle" style="gap: 12px;" [class.uk-flex-center]="advancedAnalyticsUnavailable()">
           @if (advancedAnalyticsUnavailable()) {
             <span class="uk-text-small uk-text-meta">Advanced analytics are not available for this indicator</span>
           }
           @if (summary && summary.euAverage !== undefined) {
-            <span class="uk-text-small"><span class="uk-text-meta">EU average ({{ summary.year }}): </span> <span class="uk-text-bold">{{ summary.euAverage }}</span></span>
+            <span class="uk-text-small"><span class="uk-text-meta">Average per country ({{ summary.year }}): </span><span class="uk-text-bold">{{ summary.euAverage }}</span><span class="uk-text-meta"> {{ summary.unit }}</span></span>
           }
           @if (summary && summary.median !== undefined) {
-            <span class="uk-text-small"><span class="uk-text-meta">EU median ({{ summary.year }}): </span> <span class="uk-text-bold">{{ summary.median }}</span></span>
+            <span class="uk-text-small"><span class="uk-text-meta">Median: </span><span class="uk-text-bold">{{ summary.median }}</span><span class="uk-text-meta"> {{ summary.unit }}</span></span>
           }
         </div>
       </div>

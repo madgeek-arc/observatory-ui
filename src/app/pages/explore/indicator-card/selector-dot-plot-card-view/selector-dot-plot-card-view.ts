@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
+import { outputFromObservable, toObservable } from "@angular/core/rxjs-interop";
 import { FormatPercentPipe } from "../../../../shared/pipes/format-percent.pipe";
 import { HighchartsChartModule } from "highcharts-angular";
 import * as Highcharts from "highcharts";
@@ -38,6 +39,9 @@ export class SelectorDotPlotCardView {
    *  fetched access type once /members resolves, without needing an effect(). */
   readonly selectedAccessType = signal<string | undefined>(undefined);
   readonly effectiveAccessType = computed(() => this.selectedAccessType() ?? this.accessTypes()[0]);
+
+  /** Tells the parent card which access type is shown, so its EU average / median footer matches. */
+  readonly selectorMemberChange = outputFromObservable(toObservable(this.effectiveAccessType));
 
   readonly selectedCountries = computed(() =>
     resolveSelectedCountries(this.customSearchService.selectedCountryIds())

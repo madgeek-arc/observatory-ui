@@ -177,6 +177,9 @@ export class IndicatorCard {
   /** The format of the cell being rendered — the backend sets it per view, not per preset. */
   readonly format = computed<IndicatorFormat>(() => this.currentView()?.format ?? this.indicator().format);
 
+  /** The selector member (e.g. access type) the child view currently shows; undefined for views without a selector. */
+  readonly selectedSelectorMember = signal<string | undefined>(undefined);
+
   readonly aggregations = computed<string[]>(() => {
     const allowed = this.indicator().allowedAllCountriesAggregations;
     return [
@@ -222,7 +225,7 @@ export class IndicatorCard {
         (request.allCountriesAggregations ?? []).length === 0
           ? of(undefined)
           : this.customSearchService.queryIndicator(id, request).pipe(
-              map(response => response.allCountries),
+              map(response => ({ series: response.allCountries ?? [], metadata: response.metadata })),
               catchError(() => of(undefined))
             )
       )
@@ -236,13 +239,23 @@ export class IndicatorCard {
       return undefined;
     }
     const year = String(this.customSearchService.endYear());
-    const valueFor = (aggregation: string) => formatIfNumber(
-      allCountries.find(s => s.dimensions.period === year && s.dimensions.aggregation === aggregation)?.value,
-      this.format()
+    // Indicators with a selector get one value per member (e.g. per access type); pick the one the view shows.
+    const dimension = this.currentView()?.selector?.dimension;
+    const member = this.selectedSelectorMember();
+    const entryFor = (aggregation: string) => allCountries.series.find(s =>
+      s.dimensions['period'] === year
+      && s.dimensions['aggregation'] === aggregation
+      && (!dimension || !member || s.dimensions[dimension] === member)
     );
+    const valueFor = (aggregation: string) => formatIfNumber(entryFor(aggregation)?.value, this.format());
+    // Counts get a unit word ("Datasets Count" → "datasets"); % and € already carry their own.
+    const unit = allCountries.metadata.unit === 'COUNT'
+      ? allCountries.metadata.label.replace(/\s*count$/i, '').toLowerCase()
+      : '';
     const shown = this.aggregations();   // ticked AND supported
     return {
       year,
+      unit,
       euAverage: shown.includes('AVG') ? valueFor('AVG') : undefined,
       median: shown.includes('MEDIAN') ? valueFor('MEDIAN') : undefined
     };
