@@ -43,7 +43,12 @@ export class SelectorCountriesTrendCardView {
   readonly selectedAccessType = signal<string | undefined>(undefined);
   readonly effectiveAccessType = computed(() => this.selectedAccessType() ?? this.accessTypes()[0]);
 
-  /** Tells the parent card which access type is shown, so its EU average / median footer matches. */
+
+  /** Tells the parent card which access type is shown, so its EU average / median footer matches.
+   *  toObservable: turns the effectiveAccessType signal into an Observable that emits each time it changes.
+   *  outputFromObservable: turns that Observable into an output, so every emitted value goes to the
+   *  parent automatically (no manual .emit()). That includes the default first access type, which no click sets.
+   *  Parent listens with (selectorMemberChange)="selectedSelectorMember.set($event)". */
   readonly selectorMemberChange = outputFromObservable(toObservable(this.effectiveAccessType));
 
   /** Selected countries, each given a stable color (by position) shared across
