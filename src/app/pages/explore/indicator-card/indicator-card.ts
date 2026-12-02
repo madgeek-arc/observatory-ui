@@ -248,14 +248,9 @@ export class IndicatorCard {
       && (!dimension || !member || s.dimensions[dimension] === member)
     );
     const valueFor = (aggregation: string) => formatIfNumber(entryFor(aggregation)?.value, this.format());
-    // Counts get a unit word ("Datasets Count" → "datasets"); % and € already carry their own.
-    const unit = allCountries.metadata.unit === 'COUNT'
-      ? allCountries.metadata.label.replace(/\s*count$/i, '').toLowerCase()
-      : '';
     const shown = this.aggregations();   // ticked AND supported
     return {
       year,
-      unit,
       euAverage: shown.includes('AVG') ? valueFor('AVG') : undefined,
       median: shown.includes('MEDIAN') ? valueFor('MEDIAN') : undefined
     };

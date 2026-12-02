@@ -210,17 +210,21 @@
 
   @if (!needsCountrySelection()) {
     @let summary = summaryRow();
-    @if ((summary && (summary.euAverage !== undefined || summary.median !== undefined)) || advancedAnalyticsUnavailable()) {
+    @let noData = !!summary && summary.euAverage === undefined && summary.median === undefined;
+    @if ((summary && (summary.euAverage !== undefined || summary.median !== undefined)) || noData || advancedAnalyticsUnavailable()) {
       <div class="uk-card-footer" style="border-top: 1px solid #eee;">
-        <div class="uk-flex uk-flex-middle" style="gap: 12px;" [class.uk-flex-center]="advancedAnalyticsUnavailable()">
+        <div class="uk-flex uk-flex-middle" style="gap: 12px;" [class.uk-flex-center]="noData || advancedAnalyticsUnavailable()">
           @if (advancedAnalyticsUnavailable()) {
             <span class="uk-text-small uk-text-meta">Advanced analytics are not available for this indicator</span>
           }
+          @if (noData) {
+            <span class="uk-text-small uk-text-meta">No EU average or median data available for {{ summary.year }}</span>
+          }
           @if (summary && summary.euAverage !== undefined) {
-            <span class="uk-text-small"><span class="uk-text-meta">Average per country ({{ summary.year }}): </span><span class="uk-text-bold">{{ summary.euAverage }}</span><span class="uk-text-meta"> {{ summary.unit }}</span></span>
+            <span class="uk-text-small"><span class="uk-text-meta">EU Average ({{ summary.year }}): </span><span class="uk-text-bold">{{ summary.euAverage }}</span></span>
           }
           @if (summary && summary.median !== undefined) {
-            <span class="uk-text-small"><span class="uk-text-meta">Median: </span><span class="uk-text-bold">{{ summary.median }}</span><span class="uk-text-meta"> {{ summary.unit }}</span></span>
+            <span class="uk-text-small"><span class="uk-text-meta">EU Median ({{ summary.year }}): </span><span class="uk-text-bold">{{ summary.median }}</span></span>
           }
         </div>
       </div>
