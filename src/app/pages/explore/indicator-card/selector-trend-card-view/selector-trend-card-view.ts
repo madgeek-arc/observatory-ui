@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
 import { outputFromObservable, toObservable } from "@angular/core/rxjs-interop";
-import { FormatPercentPipe } from "../../../../shared/pipes/format-percent.pipe";
 import { HighchartsChartModule } from "highcharts-angular";
 import * as Highcharts from "highcharts";
 import { colors } from "../../../../domain/chart-color-palette";
@@ -11,7 +10,7 @@ import { CardState } from "../../../../shared/card-state/card-state";
 @Component({
   selector: 'app-selector-trend-card-view',
   templateUrl: './selector-trend-card-view.html',
-  imports: [HighchartsChartModule, CardState, FormatPercentPipe]
+  imports: [HighchartsChartModule, CardState]
 })
 export class SelectorTrendCardView {
   private readonly customSearchService = inject(CustomSearchService);
