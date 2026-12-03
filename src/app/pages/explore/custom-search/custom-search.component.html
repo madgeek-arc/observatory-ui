@@ -17,19 +17,20 @@
       </div>
 
       <div class="uk-flex uk-flex-middle" style="gap: 8px;">
+        <!-- TODO(custom-search): re-enable the Dashboard / Matrix toggle when the matrix view is ready
         <div class="uk-button-group">
           <button type="button"
                   [class]="viewMode() === 'dashboard' ? 'uk-button uk-button-secondary uk-button-small' : 'uk-button eos-btn--ghost uk-button-small'"
                   (click)="viewMode.set('dashboard')">
             Dashboard
           </button>
-          <!-- TODO(custom-search): re-enable when the matrix view is ready -->
           <span uk-tooltip="title: Coming soon">
             <button type="button" class="uk-button eos-btn--ghost uk-button-small" disabled>
               Matrix
             </button>
           </span>
         </div>
+        -->
 
         <!-- TODO(custom-search): re-enable when saved views / share / export are implemented
         <button type="button" class="uk-button uk-button-secondary uk-button-small">
@@ -221,34 +222,34 @@
         </div>
 
         <div class="uk-grid-small uk-margin-small-bottom" uk-grid>
-          <div class="uk-width-1-4@m">
+          <div class="uk-width-1-3@m">
             <div class="uk-card card-simple uk-card-small uk-card-body">
               <div class="uk-text-meta uk-text-small uk-text-bold">Indicators</div>
               <div class="uk-text-bold uk-text-large">{{ summary().indicators }}</div>
               <div class="uk-text-meta uk-text-xsmall">in this view</div>
             </div>
           </div>
-          <div class="uk-width-1-4@m">
+          <div class="uk-width-1-3@m">
             <div class="uk-card card-simple uk-card-small uk-card-body">
               <div class="uk-text-meta uk-text-small uk-text-bold">Topics</div>
               <div class="uk-text-bold uk-text-large">{{ summary().topics }}</div>
               <div class="uk-text-meta uk-text-xsmall">covered</div>
             </div>
           </div>
-          <div class="uk-width-1-4@m">
+          <div class="uk-width-1-3@m">
             <div class="uk-card card-simple uk-card-small uk-card-body">
               <div class="uk-text-meta uk-text-small uk-text-bold">Countries</div>
               <div class="uk-text-bold uk-text-large">{{ summary().countries }}</div>
               <div class="uk-text-meta uk-text-xsmall">in scope</div>
             </div>
           </div>
-          <div class="uk-width-1-4@m">
-            <div class="uk-card card-simple uk-card-small uk-card-body">
-              <div class="uk-text-meta uk-text-small uk-text-bold">Data Points</div>
-              <div class="uk-text-bold uk-text-large">{{ summary().dataPoints }}</div>
-              <div class="uk-text-meta uk-text-xsmall">in this view</div>
-            </div>
-          </div>
+<!--          <div class="uk-width-1-4@m">-->
+<!--            <div class="uk-card card-simple uk-card-small uk-card-body">-->
+<!--              <div class="uk-text-meta uk-text-small uk-text-bold">Data Points</div>-->
+<!--              <div class="uk-text-bold uk-text-large">{{ summary().dataPoints }}</div>-->
+<!--              <div class="uk-text-meta uk-text-xsmall">in this view</div>-->
+<!--            </div>-->
+<!--          </div>-->
         </div>
 
         <div class="uk-grid-small uk-margin-small-bottom uk-grid-match" uk-grid>
