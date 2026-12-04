@@ -11,7 +11,7 @@
             <img ngSrc="../../survey-tool/assets/images/flags/{{flagCode() | lowercase}}-flag-round.png"
               class="flag-image" width="42" height="42" alt="rounded flag image">
             <div class="uk-margin-small-left">
-              <h4 class="uk-margin-remove-bottom">{{ countryName() }} - Open Software for {{ year() }}</h4>
+              <h4 class="uk-margin-remove-bottom">{{ countryName() }} - Open Source Software for {{ year() }}</h4>
             </div>
           </div>
           <div class="uk-flex uk-flex-center" (click)="exportToPDF([exportContent, exportContent1], 'Open Data')"
@@ -37,7 +37,7 @@
             <img ngSrc="../../survey-tool/assets/images/flags/{{flagCode() | lowercase}}-flag-round.png"
               class="flag-image" width="42" height="42" alt="rounded flag image">
             <div class="uk-margin-small-left">
-              <h4 class="uk-margin-remove-bottom">{{ countryName() }} - Open Software for {{ year() }}</h4>
+              <h4 class="uk-margin-remove-bottom">{{ countryName() }} - Open Source Software for {{ year() }}</h4>
             </div>
           </div>
           <div class="uk-flex uk-flex-right" (click)="exportToPDF([exportContent, exportContent1], 'Open Data')"
@@ -80,7 +80,7 @@
   investments, and strategies from the Survey on National Contributions to EOSC and Open Science</p>
 
   <div class="uk-flex uk-flex-between uk-flex-middle">
-    <h5>General Overview of Open Software in {{ countryName() }} for {{ year() }}</h5>
+    <h5>General Overview of Open Source Software in {{ countryName() }} for {{ year() }}</h5>
   </div>
 
   <div class="uk-grid-small" data-uk-grid>
@@ -115,7 +115,7 @@
           <app-card-config indicatorId="62" colorClass="eosc-sb visualisation-card">
           @if (rfoSoftwarePercentage()[1] !== null && rfoSoftwarePercentage()[1] !== undefined) {
             <app-info-card
-              [titleHtml]="`Percentage of <span class='uk-text-bold'>RFO's Policy on Open Software</span>`"
+              [titleHtml]="`Percentage of <span class='uk-text-bold'>RFO's Policy on Open Source Software</span>`"
               [value]="rfoSoftwarePercentage()[1]"
               [unit]="'%'"
               [diff]="rfoSoftwarePercentageDiff()"
@@ -127,7 +127,7 @@
           <app-card-config indicatorId="63" colorClass="eosc-sb visualisation-card">
           @if (softwareFinancialInvestment()[1]) {
             <app-info-card
-              [titleHtml]="'Total <span class=\'uk-text-bold\'>financial investment in Open Software</span>'"
+              [titleHtml]="'Total <span class=\'uk-text-bold\'>financial investment in Open Source Software</span>'"
               [value]="softwareFinancialInvestment()[1]"
               [unit]="'mil Euro'"
               [diff]="softwareFinancialInvestmentPercentageDiff()"
@@ -139,7 +139,7 @@
           <app-card-config indicatorId="64" colorClass="eosc-sb visualisation-card">
           @if (rpoSoftwarePercentage()[1] !== null && rpoSoftwarePercentage()[1] !== undefined) {
             <app-info-card
-              [titleHtml]="`Percentage of <span class='uk-text-bold'>RPO's Policy on Open Software</span>`"
+              [titleHtml]="`Percentage of <span class='uk-text-bold'>RPO's Policy on Open Source Software</span>`"
               [value]="rpoSoftwarePercentage()[1]"
               [unit]="'%'"
               [diff]="rpoSoftwarePercentageDiff()"
@@ -158,7 +158,7 @@
     <div class="uk-card uk-card-default uk-card-body eosc-sb visualisation-card">
       <div class="uk-margin-top">
         <h5 class="uk-flex uk-flex-between uk-margin-remove">
-          National Open Software Policy
+          National Open Source Software Policy
                   <span class="material-symbols-outlined" [ngClass]="{
                   'up-arrow-color': hasNationalPolicy() === 'Yes',
                   'down-arrow-color': hasNationalPolicy() === 'No',
@@ -184,7 +184,7 @@
 
       <div class="uk-margin-top">
         <h5 class="uk-flex uk-flex-between">
-          Financial Strategy on Open Software
+          Financial Strategy on Open Source Software
                   <span class="material-symbols-outlined" [ngClass]="{
                   'up-arrow-color': hasFinancialStrategy() === 'Yes',
                   'down-arrow-color': hasFinancialStrategy() === 'No',
@@ -206,7 +206,7 @@
 
       <div class="uk-margin-top">
         <h5 class="uk-flex uk-flex-between">
-          Monitoring on Open Software
+          Monitoring on Open Source Software
                   <span class="material-symbols-outlined" [ngClass]="{
                   'up-arrow-color': hasMonitoring() === 'Yes',
                   'down-arrow-color': hasMonitoring() === 'No',
@@ -250,7 +250,7 @@
         <app-card-config indicatorId="66">
         <div class="uk-animation-fade">
           <div class="uk-card uk-card-body uk-card-default uk-width-1-1 noads visualisation-card">
-            <h6 class="uk-margin-bottom">Learn more about Open Software Landscape in {{ countryName() }}</h6>
+            <h6 class="uk-margin-bottom">Learn more about Open Source Software Landscape in {{ countryName() }}</h6>
             <div class="uk-text-meta">This information has been compiled by the National Open Access Desks on {{ countrySurveyAnswerLastUpdate() | date: 'yyyy-MM-dd'}}</div>
             <div class="uk-margin-medium-top">
               <read-more [maxHeight]="300">
