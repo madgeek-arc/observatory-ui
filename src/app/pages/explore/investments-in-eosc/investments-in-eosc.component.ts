@@ -103,7 +103,7 @@ export class InvestmentsInEoscComponent implements OnInit {
   totalInvestments = signal<number[]>([]);
 
   barChartTitles = {
-    title: 'Overview of investments in EOSC and Open Science in European Countries',
+    title: 'Overview of investments in EOSC and Open Science in European Countries in '+ (+this.year-1),
     xAxis: '',
     yAxis: '',
   }
