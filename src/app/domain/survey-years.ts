@@ -3,7 +3,7 @@
  *
  * Each year, add the new year here: it is the only edit the Explore and country pages need.
  */
-export const SURVEY_YEARS: readonly string[] = ['2022', '2023', '2024', '2025'];
+export const SURVEY_YEARS: readonly string[] = ['2022', '2023', '2024'];
 
 export const LATEST_SURVEY_YEAR: string = SURVEY_YEARS[SURVEY_YEARS.length - 1];
 
