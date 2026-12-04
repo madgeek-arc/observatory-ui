@@ -22,16 +22,26 @@ export interface IndicatorPresetQueryRequest {
   yearFrom: number;
   yearTo: number;
   seriesAggregations: string[];
-  allCountriesAggregations?: string[];
 }
 
 export interface IndicatorQueryResponse {
   metadata: { indicatorCode: string; label: string; valueType: string; unit: string; aggregation: string };
   dimensions: string[];
   data: { dimensions: Record<string, string>; value: number | string | boolean | null; total?: number }[];
-  /** dimensions always has period and aggregation; indicators with a selector (e.g. accessStatus) add that dimension too. */
-  allCountries?: { dimensions: Record<string, string>; value: number | null; memberCount: number }[];
   exclusions?: { period: string; dimension: string; member: string; reason: string }[];
+}
+
+/** One block of GET /indicators/presets/{id}/statistics. ACROSS_COUNTRIES holds AVG/MEDIAN/MIN/MAX
+ *  over the per-country values; its dimensions always have period and aggregation, plus the selector
+ *  dimension (e.g. accessStatus) for indicators that have one. */
+export interface StatisticsBlock {
+  kind: 'ACROSS_COUNTRIES' | 'WHOLE_SCOPE';
+  dimensions: string[];
+  data: { dimensions: Record<string, string>; value: number | null; memberCount?: number; extremeMember?: string }[];
+}
+
+export interface PresetStatistics {
+  statistics: StatisticsBlock[];
 }
 
 export interface DimensionMember {
@@ -126,6 +136,20 @@ export class CustomSearchService {
       `${id}|${JSON.stringify(request)}`,
       this.httpClient.post<IndicatorQueryResponse>(this.base + `/indicators/presets/${id}/query`, request),
       priority
+    );
+  }
+
+  /** The backend computes these over all countries, whatever countries are selected.
+   *  Goes through the same scheduler as queryIndicator, so it shares its 5-call limit and dedup. */
+  getPresetStatistics(
+    id: string,
+    params: { countryScope: 'ALL_COUNTRIES' | 'SELECTED_COUNTRIES'; yearFrom: number; yearTo: number; aggregations: string[] }
+  ): Observable<PresetStatistics> {
+    return this.scheduler.schedule(
+      `${id}|statistics|${JSON.stringify(params)}`,
+      this.httpClient.get<PresetStatistics>(this.base + `/indicators/presets/${id}/statistics`, {
+        params: { ...params, aggregations: params.aggregations.join(',') }
+      })
     );
   }
 

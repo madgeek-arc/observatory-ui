@@ -210,23 +210,47 @@
 
   @if (!needsCountrySelection()) {
     @let summary = summaryRow();
-    @let noData = !!summary && summary.euAverage === undefined && summary.median === undefined;
-    @if ((summary && (summary.euAverage !== undefined || summary.median !== undefined)) || noData || advancedAnalyticsUnavailable()) {
+    @let noData = !!summary && summary.rows.length === 0;
+    @if ((summary && summary.rows.length > 0) || noData || advancedAnalyticsUnavailable()) {
       <div class="uk-card-footer" style="border-top: 1px solid #eee;">
-        <div class="uk-flex uk-flex-middle" style="gap: 12px;" [class.uk-flex-center]="noData || advancedAnalyticsUnavailable()">
-          @if (advancedAnalyticsUnavailable()) {
-            <span class="uk-text-small uk-text-meta">Advanced analytics are not available for this indicator</span>
-          }
-          @if (noData) {
-            <span class="uk-text-small uk-text-meta">No EU average or median data available for {{ summary.year }}</span>
-          }
-          @if (summary && summary.euAverage !== undefined) {
-            <span class="uk-text-small"><span class="uk-text-meta">EU Average ({{ summary.year }}): </span><span class="uk-text-bold">{{ summary.euAverage }}</span></span>
-          }
-          @if (summary && summary.median !== undefined) {
-            <span class="uk-text-small"><span class="uk-text-meta">EU Median ({{ summary.year }}): </span><span class="uk-text-bold">{{ summary.median }}</span></span>
-          }
-        </div>
+        @if (summary && summary.columns.length > 0 && summary.rows.length > 0) {
+          <!-- Split per category: categories as columns (same order as the legend), one row per statistic. -->
+          <table class="uk-table uk-table-small uk-table-justify uk-margin-remove uk-text-small">
+            <thead>
+              <tr>
+                <th></th>
+                @for (column of summary.columns; track column) {
+                  <th class="uk-text-right uk-text-meta">{{ column }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of summary.rows; track row.title) {
+                <tr>
+                  <td class="uk-text-meta uk-text-nowrap">{{ row.title }} ({{ summary.year }})</td>
+                  @for (value of row.values; track $index) {
+                    <td class="uk-text-right uk-text-bold">{{ value ?? '–' }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <!-- One value per statistic: unchanged one-liners. -->
+          <div class="uk-flex uk-flex-middle" style="gap: 40px;" [class.uk-flex-center]="noData || advancedAnalyticsUnavailable()">
+            @if (advancedAnalyticsUnavailable()) {
+              <span class="uk-text-small uk-text-meta">Advanced analytics are not available for this indicator</span>
+            }
+            @if (noData) {
+              <span class="uk-text-small uk-text-meta">No EU average or median data available for {{ summary.year }}</span>
+            }
+            @if (summary) {
+              @for (row of summary.rows; track row.title) {
+                <span class="uk-text-small"><span class="uk-text-meta">{{ row.title }} ({{ summary.year }}): </span><span class="uk-text-bold">{{ row.values[0] }}</span></span>
+              }
+            }
+          </div>
+        }
       </div>
     }
   }

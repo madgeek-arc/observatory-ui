@@ -1,9 +1,9 @@
-import { Component, computed, inject, input, output, signal } from "@angular/core";
+import { Component, computed, inject, input, linkedSignal, output, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { of } from "rxjs";
 import { catchError, map, switchMap } from "rxjs/operators";
 import { CountryScope, ExploreIndicatorConfig, IndicatorFormat, IndicatorRenderStyle, IndicatorView, RenderStyle, TimeScope } from "../../../domain/explore-indicators";
-import { CustomSearchService, IndicatorPresetQueryRequest } from "../custom-search/services/custom-search.service";
+import { CustomSearchService } from "../custom-search/services/custom-search.service";
 import { formatIfNumber } from "../../../domain/format-indicator-value";
 import { EuSnapshotCardView } from "./eu-snapshot-card-view/eu-snapshot-card-view";
 import { EuTrendCardView } from "./eu-trend-card-view/eu-trend-card-view";
@@ -177,9 +177,6 @@ export class IndicatorCard {
   /** The format of the cell being rendered — the backend sets it per view, not per preset. */
   readonly format = computed<IndicatorFormat>(() => this.currentView()?.format ?? this.indicator().format);
 
-  /** The selector member (e.g. access type) the child view currently shows; undefined for views without a selector. */
-  readonly selectedSelectorMember = signal<string | undefined>(undefined);
-
   readonly aggregations = computed<string[]>(() => {
     const allowed = this.indicator().allowedAllCountriesAggregations;
     return [
@@ -208,52 +205,85 @@ export class IndicatorCard {
   /** EU average / median: the backend aggregates over all EU countries, whatever Geography is set to. */
   private readonly allCountriesParams = computed(() => ({
     id: this.indicator().id,
-    request: {
-      countries: [],
-      yearFrom: this.customSearchService.startYear(),
-      yearTo: this.customSearchService.endYear(),
-      seriesAggregations: [],
-      allCountriesAggregations: this.requestedAggregations()
-    } as IndicatorPresetQueryRequest
-  }));
+    countryScope: 'ALL_COUNTRIES',
+    yearFrom: this.customSearchService.startYear(),
+    yearTo: this.customSearchService.endYear(),
+    aggregations: this.requestedAggregations()
+  } as const));
 
   /** The backend's per-year all-countries values, or undefined when nothing is ticked or the call failed.
    *  switchMap drops an older in-flight call when the params change, so a slow old answer can't win. */
   private readonly allCountries = toSignal(
     toObservable(this.allCountriesParams).pipe(
-      switchMap(({ id, request }) =>
-        (request.allCountriesAggregations ?? []).length === 0
+      switchMap(({ id, ...params }) =>
+        params.aggregations.length === 0
           ? of(undefined)
-          : this.customSearchService.queryIndicator(id, request).pipe(
-              map(response => ({ series: response.allCountries ?? [], metadata: response.metadata })),
+          : this.customSearchService.getPresetStatistics(id, params).pipe(
+              map(response => {
+                const block = response.statistics.find(b => b.kind === 'ACROSS_COUNTRIES');
+                return { series: block?.data ?? [], dimensions: block?.dimensions ?? [] };
+              }),
               catchError(() => of(undefined))
             )
       )
     )
   );
 
-  /** Formatted EU average / median of the end year for the row under the card — undefined values are not shown. */
+  /** Take the list from the answer.
+   * Looks for the first item that is not period and not aggregation.
+   * If nothing was found (or there's no answer yet), it returns an empty string.*/
+  private readonly breakdownDimension = computed(() =>
+    this.allCountries()?.dimensions.find(d => d !== 'period' && d !== 'aggregation') ?? ''
+  );
+
+  /** Labels for the footer when it lists every member (e.g. OA_WITH_LICENSE → "Open Access with licence"). */
+  private readonly breakdownMembers = this.customSearchService.dimensionMembersSignal(
+    computed(() => ({ indicatorCode: this.indicator().indicatorCode, dimension: this.breakdownDimension() }))
+  );
+
+  /** EU average / median of the end year for the footer, as a small table: one row per ticked statistic.
+   *  columns holds the category labels when the view shows every category (e.g. all access types),
+   *  and is empty when there is a single value per row. Rows with no value at all are left out. */
   readonly summaryRow = computed(() => {
     const allCountries = this.allCountries();
     if (!allCountries) {
       return undefined;
     }
     const year = String(this.customSearchService.endYear());
-    // Indicators with a selector get one value per member (e.g. per access type); pick the one the view shows.
-    const dimension = this.currentView()?.selector?.dimension;
-    const member = this.selectedSelectorMember();
-    const entryFor = (aggregation: string) => allCountries.series.find(s =>
-      s.dimensions['period'] === year
-      && s.dimensions['aggregation'] === aggregation
-      && (!dimension || !member || s.dimensions[dimension] === member)
+    const categoryDimension = this.breakdownDimension();
+    const shownCategory = this.selectedSelectorMember();
+    const endYearEntries = allCountries.series.filter(entry =>
+      entry.dimensions['period'] === year
+      && (!categoryDimension || !shownCategory || entry.dimensions[categoryDimension] === shownCategory));
+
+    // Categories become columns, in the /members order the chart legend uses; unknown codes go last.
+    const legendOrder = this.breakdownMembers()?.map(categoryMember => categoryMember.code) ?? [];
+    const legendPosition = (categoryCode: string) =>
+      legendOrder.includes(categoryCode) ? legendOrder.indexOf(categoryCode) : legendOrder.length;
+    const categoryCodes = categoryDimension && !shownCategory
+      ? [...new Set<string>(endYearEntries.map(entry => entry.dimensions[categoryDimension]))]
+          .sort((first, second) => legendPosition(first) - legendPosition(second))
+      : [];
+    const categoryLabel = (categoryCode: string) =>
+      this.breakdownMembers()?.find(categoryMember => categoryMember.code === categoryCode)?.label ?? categoryCode;
+
+    const formattedValue = (statistic: string, categoryCode?: string) => formatIfNumber(
+      endYearEntries.find(entry =>
+        entry.dimensions['aggregation'] === statistic
+        && (!categoryCode || entry.dimensions[categoryDimension] === categoryCode))?.value,
+      this.format()
     );
-    const valueFor = (aggregation: string) => formatIfNumber(entryFor(aggregation)?.value, this.format());
-    const shown = this.aggregations();   // ticked AND supported
-    return {
-      year,
-      euAverage: shown.includes('AVG') ? valueFor('AVG') : undefined,
-      median: shown.includes('MEDIAN') ? valueFor('MEDIAN') : undefined
-    };
+    const rowTitles: Record<string, string> = { AVG: 'EU Average', MEDIAN: 'EU Median' };
+    const rows = this.aggregations()   // ticked AND supported
+      .map(statistic => ({
+        title: rowTitles[statistic],
+        values: categoryCodes.length > 0
+          ? categoryCodes.map(categoryCode => formattedValue(statistic, categoryCode))
+          : [formattedValue(statistic)]
+      }))
+      .filter(row => row.values.some(value => value !== undefined));
+
+    return { year, columns: categoryCodes.map(categoryLabel), rows };
   });
 
 
@@ -289,6 +319,13 @@ export class IndicatorCard {
   readonly cardViewKind = computed<CardViewKind | undefined>(() =>
     resolveCardViewKind(this.currentView(), this.effectiveRenderStyle())
   );
+
+  /** The selector member the child view shows. Resets to undefined whenever the view changes, so a
+   *  member reported by a previous view (e.g. the trend) doesn't stick to a view that shows all members. */
+  readonly selectedSelectorMember = linkedSignal<CardViewKind | undefined, string | undefined>({
+    source: this.cardViewKind,
+    computation: () => undefined
+  });
 
   readonly showChangeCount = computed(() =>
     this.effectiveRenderStyle() === 'MAP_WITH_CHANGE_COUNT'
