@@ -7,7 +7,7 @@ import { PdfExportService } from "../../../services/pdf-export.service";
 import { LegendOptions, PointOptionsObject, SeriesBarOptions } from "highcharts";
 import { ExploreService } from "../../explore.service";
 import { setAt } from "src/app/shared/utils/set-at";
-import { COMPARISON_SURVEY_YEARS, LATEST_SURVEY_YEAR } from "src/app/domain/survey-years";
+import { COMPARISON_SURVEY_YEARS, LATEST_SURVEY_YEAR, surveyYearsLabel } from "src/app/domain/survey-years";
 import { AreaMapsCardComponent, AreaMapTabConfig } from "../../area-maps-card/area-maps-card.component";
 import { monitoringMapCaptions, policesMapCaptions } from "src/app/domain/chart-captions";
 import {
@@ -51,6 +51,7 @@ export class OpenScienceByAreaDataManagementComponent {
 
   years = [...COMPARISON_SURVEY_YEARS];
   year = LATEST_SURVEY_YEAR;
+  readonly yearsLabel = surveyYearsLabel(this.years);
 
   stackedColumnSeries1 = signal([
     {

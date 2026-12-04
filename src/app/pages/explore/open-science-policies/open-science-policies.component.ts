@@ -11,7 +11,7 @@ import { SurveyService } from "src/survey-tool/app/services/survey.service";
 import { PdfExportService } from "../../services/pdf-export.service";
 import { ExploreService } from "../explore.service";
 import { setAt } from "src/app/shared/utils/set-at";
-import { LATEST_SURVEY_YEAR, PREVIOUS_SURVEY_YEAR, SURVEY_YEARS, surveyModelId } from "src/app/domain/survey-years";
+import { LATEST_SURVEY_YEAR, PREVIOUS_SURVEY_YEAR, SURVEY_YEARS, surveyModelId, surveyYearsLabel } from "src/app/domain/survey-years";
 import { StakeholdersService } from "src/survey-tool/app/services/stakeholders.service";
 import { CategorizedAreaData } from "src/app/domain/categorizedAreaData";
 import { openScienceAreas, policesMapCaptions } from "src/app/domain/chart-captions";
@@ -54,6 +54,7 @@ export class OpenSciencePoliciesComponent implements OnInit {
 
   years = [...SURVEY_YEARS];
   year = LATEST_SURVEY_YEAR;
+  readonly yearsLabel = surveyYearsLabel(this.years);
   lastUpdateDate?: string;
 
   smallScreen = false;
@@ -114,7 +115,7 @@ export class OpenSciencePoliciesComponent implements OnInit {
   tableData = signal<string[][]>([]);
 
   openScienceAreas = this.columnChartCategories;
-  mapTitles = ['National Policy on Open Access Publications', 'National Policy on Data Management', 'National Policy on FAIR Data', 'National Policy on Open Data', 'National Policy on Open Sources Software', 'National Policy on offering services through EOSC', 'National Policy on Connecting Repositories to EOSC', 'National Policy on Data Stewardship', 'National Policy on Long-term Data Preservation', 'National Policy on Skills/Training in Open Science', 'National Policy on Incentives/Rewards for Open Science', 'National Policy on Citizen Science'];
+  mapTitles = ['National Policy on Open Access Publications', 'National Policy on Data Management', 'National Policy on FAIR Data', 'National Policy on Open Data', 'National Policy on Open Source Software', 'National Policy on offering services through EOSC', 'National Policy on Connecting Repositories to EOSC', 'National Policy on Data Stewardship', 'National Policy on Long-term Data Preservation', 'National Policy on Skills/Training in Open Science', 'National Policy on Incentives/Rewards for Open Science', 'National Policy on Citizen Science'];
 
   policiesRawData: RawData = new RawData();
   policiesMapData = signal<CategorizedAreaData>(new CategorizedAreaData());
@@ -310,7 +311,7 @@ export class OpenSciencePoliciesComponent implements OnInit {
         break;
       case 4:
         if (!this.questionsDataArray()[index])
-          this.getNationalPolicies('Question22', index); // National Policy on Open Sources Software
+          this.getNationalPolicies('Question22', index); // National Policy on Open Source Software
         break;
       case 5:
         if (!this.questionsDataArray()[index])

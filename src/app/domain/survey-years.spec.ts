@@ -3,7 +3,8 @@ import {
   LATEST_SURVEY_YEAR,
   PREVIOUS_SURVEY_YEAR,
   SURVEY_YEARS,
-  surveyModelId
+  surveyModelId,
+  surveyYearsLabel
 } from './survey-years';
 
 describe('survey years', () => {
@@ -30,5 +31,11 @@ describe('survey years', () => {
   it('builds the survey model id from the year', () => {
     expect(surveyModelId('2025')).toBe('m-eosc-sb-2025');
     expect(surveyModelId(LATEST_SURVEY_YEAR)).toBe(`m-eosc-sb-${LATEST_SURVEY_YEAR}`);
+  });
+
+  it('writes the years as prose for the data-source captions', () => {
+    expect(surveyYearsLabel(['2024'])).toBe('2024');
+    expect(surveyYearsLabel(['2023', '2024'])).toBe('2023 and 2024');
+    expect(surveyYearsLabel(['2022', '2023', '2024'])).toBe('2022, 2023 and 2024');
   });
 });

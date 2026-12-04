@@ -208,7 +208,7 @@ export class InvestmentsInEoscComponent implements OnInit {
   }
 
   createPieSeries(data: RawData[]) {
-    const names = ['Citizen Science', 'Software', 'Open Data', 'FAIR Data', 'Services in EOSC', 'Repositories', 'Open Access', 'Other'];
+    const names = ['Citizen Science', 'Open Source Software', 'Open Data', 'FAIR Data', 'Services in EOSC', 'Repositories', 'Open Access to Publications', 'Other'];
     const series = [{
       minPointSize: 10,
       innerSize: '20%',

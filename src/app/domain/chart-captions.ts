@@ -3,7 +3,7 @@ export const openScienceAreas: string[] = [
   'Data Management',
   'FAIR Data',
   'Open Data',
-  'Open Software',
+  'Open Source Software',
   'Services',
   'Connecting Repositories to EOSC',
   'Data Stewardship',
@@ -22,8 +22,8 @@ export const policesMapCaptions: string[] = [
   '<p class=\'uk-text-justify\'>This map illustrates the status of national policies on FAIR (Findable, Accessible, Interoperable, and Reusable) data across European countries. FAIR data policies are essential for ensuring that research data is properly structured, accessible, and reusable, supporting the long-term preservation and reuse of scientific data.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have mandatory FAIR data policies, non-mandatory policies, or if data on their policy status is unavailable.</p>',
   // Open Data
   '<p class=\'uk-text-justify\'>This map illustrates the status of national policies on Open Data across European countries. Open Data policies are fundamental for ensuring that research data is freely accessible and reusable, promoting transparency and encouraging innovation in research and development.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have mandatory Open Data policies, non-mandatory policies, or if data on their policy status is unavailable.</p>',
-  // Open Software
-  '<p class=\'uk-text-justify\'>This map illustrates the status of national policies on Open Software across European countries. Open Software policies promote the development and sharing of open-source software, fostering collaboration and transparency in the creation and use of research tools and software.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have mandatory Open Software policies, non-mandatory policies, or if data on their policy status is unavailable.</p>',
+  // Open Source Software
+  '<p class=\'uk-text-justify\'>This map illustrates the status of national policies on Open Source Software across European countries. Open Source Software policies promote the development and sharing of open-source software, fostering collaboration and transparency in the creation and use of research tools and software.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have mandatory Open Source Software policies, non-mandatory policies, or if data on their policy status is unavailable.</p>',
   // Services
   '<p class=\'uk-text-justify\'>This map illustrates the status of national policies on Services through EOSC (European Open Science Cloud) across European countries.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have mandatory Services policies, non-mandatory policies, or if data on their policy status is unavailable.</p>',
   // Repositories
@@ -49,8 +49,8 @@ export const monitoringMapCaptions: string[] = [
   '<p class=\'uk-text-justify\'>This map illustrates the status of national monitoring on FAIR (Findable, Accessible, Interoperable, and Reusable) data across European countries. Monitoring of FAIR data practices is crucial to ensure that research data is well-organized, accessible, and structured for long-term reuse.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have national monitoring for FAIR data, do not have monitoring, or if data on their monitoring status is unavailable.</p>',
   // Open Data
   '<p class=\'uk-text-justify\'>This map illustrates the status of national monitoring on Open Data across European countries. Open Data monitoring is essential for evaluating how well research data is made openly available and accessible, ensuring the efficient reuse of public research data.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have national monitoring in place for Open Data, do not have monitoring, or if data on their monitoring status is unavailable.</p>',
-  // Open Software
-  '<p class=\'uk-text-justify\'>This map illustrates the status of national monitoring on Open Software across European countries. Open Software monitoring is important for evaluating how open-source software is being developed, shared, and utilized across the research community.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have national monitoring for Open Software, do not have monitoring, or if data on their monitoring status is unavailable.</p>',
+  // Open Source Software
+  '<p class=\'uk-text-justify\'>This map illustrates the status of national monitoring on Open Source Software across European countries. Open Source Software monitoring is important for evaluating how open-source software is being developed, shared, and utilized across the research community.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have national monitoring for Open Source Software, do not have monitoring, or if data on their monitoring status is unavailable.</p>',
   // Services
   '<p class=\'uk-text-justify\'>This map illustrates the status of national monitoring on offering services through EOSC.</p><p class=\'uk-text-justify\'>The map uses color-coding to indicate whether countries have national monitoring in place for services, do not have monitoring, or if data on their monitoring status is unavailable.</p>',
   // Repositories

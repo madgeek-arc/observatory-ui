@@ -235,7 +235,7 @@
             <li>
               <div class="">
                 <app-tree-graph [data]="treeGraph()" [height]="700"
-                                [title]="'Financial Investments in FAIR Data in '+year"
+                                [title]="'Financial Investments in FAIR Data in '+ (+year-1)"
                                 [caption]="'<p class=\'uk-text-justify\'>The graph illustrates the financial investments in Fair Data made by European countries. The investments are categorised in ranges to show the distribution and scale of funding.</p>' +
                             '<p><strong>Data source: </strong>Survey on National Contributions to EOSC and Open Science '+year+' — for financial contributions the data reflect the previous year ('+(+year-1)+').</p>'">
                 </app-tree-graph>
@@ -261,7 +261,7 @@
                                   [stackLabels]="false" [yAxisLabelsFormat]="labelFormat" [xAxis]="xAxisTitle"
                                   [height]="700"
                                   [caption]="'<p class=\'uk-text-justify\'>The presented graph shows the adoption of FAIR Data policies among Research Performing Organisations (RPOs). It highlights the percentage of RPOs that have implemented policies supporting FAIR data principles, compared to those without such policies.</p>' +
-                              '<p><strong>Data Source: </strong> Survey on National Contributions to EOSC and Open Science '+year+'.</p>'">
+                              '<p><strong>Data Source: </strong> Surveys on National Contributions to EOSC and Open Science '+yearsLabel+'.</p>'">
               </app-stacked-column>
             </div>
           </div>
@@ -274,7 +274,7 @@
                                   [stackLabels]="false" [yAxisLabelsFormat]="labelFormat" [xAxis]="xAxisTitle"
                                   [height]="700"
                                   [caption]="'<p class=\'uk-text-justify\'>The presented graph shows on Research Funding Organisations (RFOs) and their commitment to FAIR Data policies. It illustrates the percentage of RFOs that have implemented FAIR data policies, alongside those that have not.</p>' +
-                              '<p><strong>Data Source: </strong> Survey on National Contributions to EOSC and Open Science'+year+'.</p>'">
+                              '<p><strong>Data Source: </strong> Surveys on National Contributions to EOSC and Open Science '+yearsLabel+'.</p>'">
               </app-stacked-column>
             </div>
           </div>
