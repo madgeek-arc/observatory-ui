@@ -1,20 +1,23 @@
-import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {ActivatedRoute, Router} from "@angular/router";
 import { combineLatest } from "rxjs";
 import { filter, map, switchMap } from "rxjs/operators";
-import { UserService } from "../../../../../survey-tool/app/services/user.service";
-import { Stakeholder, UserInfo } from "../../../../../survey-tool/app/domain/userInfo";
-import { StakeholdersService } from "../../../../../survey-tool/app/services/stakeholders.service";
+import { UserService } from "src/survey-tool/app/services/user.service";
+import { Stakeholder, UserInfo } from "src/survey-tool/app/domain/userInfo";
+import { StakeholdersService } from "src/survey-tool/app/services/stakeholders.service";
 import {
   ContributionsHomeComponent
-} from "../../../../../survey-tool/app/pages/contributions-dashboard/home/contributions-home.component";
+} from "src/survey-tool/app/pages/contributions-dashboard/home/contributions-home.component";
+import { PageContentComponent } from "src/survey-tool/app/shared/page-content/page-content.component";
+import { SidebarMobileToggleComponent } from "src/survey-tool/app/shared/dashboard-side-menu/mobile-toggle/sidebar-mobile-toggle.component";
+import { StakeholdersHomeComponent } from "../stakeholders/stakeholders-home.component";
 
 @Component({
-  selector: 'app-contributions-ext-home',
-  templateUrl: './contributions-home-extention.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+    selector: 'app-contributions-ext-home',
+    templateUrl: './contributions-home-extention.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [PageContentComponent, SidebarMobileToggleComponent, StakeholdersHomeComponent]
 })
 
 export class ContributionsHomeExtentionComponent extends ContributionsHomeComponent implements OnInit {
@@ -36,12 +39,12 @@ export class ContributionsHomeExtentionComponent extends ContributionsHomeCompon
 
   currentStakeholder: Stakeholder | null = null;
   userInfo: UserInfo | null = null;
-  isManager: boolean | null = null;
+  isManager = signal<boolean | null>(null);
 
   ngOnInit() {
     const url = this.router.url;
     if (url.includes('/coordinator') || url.includes('administrator')) {
-      this.isManager = false;
+      this.isManager.set(false);
     }
     this.route.params.pipe(
       map(params => params['id']),
@@ -62,7 +65,7 @@ export class ContributionsHomeExtentionComponent extends ContributionsHomeCompon
     ).subscribe(([stakeholder, userInfo]) => {
       this.currentStakeholder = stakeholder;
       this.userInfo = userInfo;
-      this.isManager = this.checkIfManager();
+      this.isManager.set(this.checkIfManager());
     });
   }
 

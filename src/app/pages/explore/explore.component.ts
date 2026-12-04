@@ -1,13 +1,13 @@
-import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 import {
   DashboardSideMenuComponent,
   MenuItem, MenuSection
-} from "../../../survey-tool/app/shared/dashboard-side-menu/dashboard-side-menu.component";
+} from "src/survey-tool/app/shared/dashboard-side-menu/dashboard-side-menu.component";
 import {
   DashboardSideMenuService
-} from "../../../survey-tool/app/shared/dashboard-side-menu/dashboard-side-menu.service";
-import { IconsService } from "../../../survey-tool/app/shared/icons/icons.service";
+} from "src/survey-tool/app/shared/dashboard-side-menu/dashboard-side-menu.service";
+import { IconsService } from "src/survey-tool/app/shared/icons/icons.service";
 import { exploreIcons } from "./explore.icons";
 
 @Component({
@@ -16,19 +16,20 @@ import { exploreIcons } from "./explore.icons";
         DashboardSideMenuComponent,
         RouterOutlet,
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './explore.component.html'
 })
 
 export class ExploreComponent implements OnInit {
+
+  private layoutService = inject(DashboardSideMenuService);
+  private iconService = inject(IconsService);
 
   menuItems: MenuItem[] = [];
   menuSections: MenuSection[] = [];
 
   hasSidebar = true;
   hasAdminMenu = false;
-
-  constructor(private layoutService: DashboardSideMenuService, private iconService: IconsService) {}
 
   ngOnInit() {
     this.iconService.registerIcons(exploreIcons);
@@ -50,13 +51,13 @@ export class ExploreComponent implements OnInit {
     this.menuItems[0].items.push(new MenuItem('0-4', 'Citizen Science', null, '/explore/open-science-by-area/citizen-science', null, {name: 'Citizen Science'}));
     this.menuItems[0].items.push(new MenuItem('0-5', 'Repositories', null, '/explore/open-science-by-area/repositories', null, {name: 'Repositories'}));
     this.menuItems[0].items.push(new MenuItem('0-6', 'Open Science Training', null, '/explore/open-science-by-area/training', null, {name: 'OS Training'}));
-    this.menuItems[0].items.push(new MenuItem('0-7', 'Open Software', null, '/explore/open-science-by-area/software', null, {name: 'Open Software'}));
-    this.menuItems[0].items.push(new MenuItem('0-8', 'Licencing', null, '/explore/open-science-by-area/licensing', null, {name: 'Licencing'}, null, 'custom-disabled-link'));
-    this.menuItems[0].items.push(new MenuItem('0-9', 'Persistent Identifiers', null, '/explore/open-science-by-area/persistentIdentifiers', null, {name: 'Persistent Identifiers'}, null, 'custom-disabled-link'));
+    this.menuItems[0].items.push(new MenuItem('0-7', 'Open Source Software', null, '/explore/open-science-by-area/software', null, {name: 'Open Software'}));
+    this.menuItems[0].items.push(new MenuItem('0-8', 'Licensing', null, '', null, {name: 'Licensing'}, null, 'custom-disabled-link'));
+    this.menuItems[0].items.push(new MenuItem('0-9', 'Persistent Identifiers', null, '', null, {name: 'Persistent Identifiers'}, null, 'custom-disabled-link'));
 
     // Main menu items
     this.menuItems.push(new MenuItem('1', 'Open Science Trends', null, '/explore/open-science-trends', null, {name: 'OS Trends'}));
-    this.menuItems.push(new MenuItem('2', 'Investments in EOSC', null, '/explore/investments-in-eosc', null, {name: 'Investments'}));
+    this.menuItems.push(new MenuItem('2', 'Investments in EOSC and Open Science', null, '/explore/investments-in-eosc', null, {name: 'Investments'}));
     this.menuItems.push(new MenuItem('3', 'National Monitoring', null, '/explore/national-monitoring', null, {name: 'OS Monitoring'}));
     this.menuItems.push(new MenuItem('4', 'Open Science Policies', null, '/explore/open-science-policies', null, {name: 'OS Policies'}));
     this.menuItems.push(new MenuItem('7', 'Open Science Resource Registry', null, '/explore/resource-registry/search', null, {name: 'OS Resource Registry'}));

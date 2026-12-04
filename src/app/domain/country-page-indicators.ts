@@ -8,7 +8,7 @@
  *
  * `id` is globally unique and sequential across all sections, in the order the sections
  * appear in the sidebar (CountryPagesComponent.initMenuItems). `group` matches those exact
- * section labels. `label` is an admin-facing description of the card (not the public title).
+ * section labels (see sectionLabel() for sections shown under another name). `label` is an admin-facing description of the card (not the public title).
  */
 
 export type WidgetFormat = 'percentage' | 'number' | 'chart' | 'text';
@@ -92,14 +92,33 @@ export const COUNTRY_PAGE_WIDGETS: WidgetConfig[] = [
   { id: '60', label: 'Learn more about Open Science Training',                                visible: true, format: 'text',       group: 'Open Science Training' },
   { id: '61', label: 'Helpdesk and Support',                                                  visible: true, format: 'text',       group: 'Open Science Training' },
 
-  { id: '62', label: "RFO's Policy on Open Software",                                         visible: true, format: 'percentage', group: 'Open Software' },
-  { id: '63', label: 'Total financial investment in Open Software',                           visible: true, format: 'number',     group: 'Open Software' },
-  { id: '64', label: "RPO's Policy on Open Software",                                         visible: true, format: 'percentage', group: 'Open Software' },
-  { id: '65', label: 'National Open Software Policy / Financial Strategy / Monitoring',       visible: true, format: 'text',       group: 'Open Software' },
-  { id: '66', label: 'Learn more about Open Software Landscape',                              visible: true, format: 'text',       group: 'Open Software' },
+  { id: '62', label: "RFO's Policy on Open Source Software",                                  visible: true, format: 'percentage', group: 'Open Software' },
+  { id: '63', label: 'Total financial investment in Open Source Software',                    visible: true, format: 'number',     group: 'Open Software' },
+  { id: '64', label: "RPO's Policy on Open Source Software",                                  visible: true, format: 'percentage', group: 'Open Software' },
+  { id: '65', label: 'National Open Source Software Policy / Financial Strategy / Monitoring', visible: true, format: 'text',       group: 'Open Software' },
+  { id: '66', label: 'Learn more about Open Source Software Landscape',                       visible: true, format: 'text',       group: 'Open Software' },
 ];
 
 /** Convenience lookup: catalog entries grouped by their section label. */
 export function widgetsByGroup(group: string): WidgetConfig[] {
   return COUNTRY_PAGE_WIDGETS.filter(i => i.group === group);
+}
+
+/**
+ * Display names for sections whose catalog `group` key differs from the label shown to users.
+ * The key is what gets published in a scope's hidden-section list, so it must not be renamed:
+ * rename the section here instead.
+ */
+const SECTION_LABELS: Readonly<Record<string, string>> = {
+  'Open Software': 'Open Source Software',
+};
+
+/** The label shown for a catalog `group`. */
+export function sectionLabel(group: string): string {
+  return SECTION_LABELS[group] ?? group;
+}
+
+/** The catalog `group` behind a shown section label (the reverse of {@link sectionLabel}). */
+export function sectionGroup(label: string): string {
+  return Object.keys(SECTION_LABELS).find(group => SECTION_LABELS[group] === label) ?? label;
 }

@@ -18,37 +18,38 @@ authority for access control. Frontend guards only decide what to show.
 
 | Area | Location | Notes |
 |---|---|---|
-| Application shell, routing | `src/app/app.module.ts`, `app-routing.module.ts`, `app.component.ts` | NgModule-based bootstrap; some pages are standalone components |
-| Public dashboard pages | `src/app/pages/{home,dashboard,country-pages,explore,eosc-readiness-dashboard,archive}` | Mostly lazy-loaded modules |
+| Application shell, routing | `src/main.ts`, `src/app/app.config.ts`, `app.routes.ts`, `app.component.ts` | `bootstrapApplication` with standalone components. catalogue-ui keeps thin NgModule wrappers for hosts that still use modules, nothing here imports them |
+| Public dashboard pages | `src/app/pages/{home,dashboard,country-pages,explore,eosc-readiness-dashboard,archive}` | Lazy-loaded routes |
 | Contributions extensions | `src/app/pages/dashboard/contribution-dashboard-extension` | Stakeholder, coordinator, administrator homes and news and stories, added on top of the survey-tool dashboard |
 | Country page configuration | `src/app/pages/country-pages-configuration` | Per-country widget overrides, stored through the backend |
 | Report export | `src/app/pages/report-creation`, `src/app/pages/services/report-creation.service.ts` | See its [README](../src/app/pages/report-creation/README.md) |
 | Data access | `src/app/pages/services/*`, feature-local `*.service.ts` | `HttpClient` services; statistics queries are built in `data.service.ts` and `eosc-readiness-data.service.ts` |
-| Charts | `src/app/shared/charts` | Highcharts wrappers (maps, bar, pie, sankey, treemap, gauges, report charts) |
+| Charts | `src/app/shared/charts` | Highcharts wrappers (maps, bar, pie, tree graph, gauges, report charts) |
 | Shared UI | `src/app/shared/{top-menu,footer,cookies,pipes,reusable-components}` | Cookie consent gates Matomo |
 | Static domain data | `src/app/domain` | Country lists, colours, captions, indicator tables |
 | Environments | `src/environments` | One file per build configuration, see [configuration.md](configuration.md) |
 | Submodules | `src/survey-tool`, `src/messaging-system-ui`, `src/survey-tool/catalogue-ui` | Each documented in its own repository |
 
 Layering is: page component, then feature or shared service, then `HttpClient`, then `/api` (or an external
-statistics service). Authentication, user state and the HTTP error interceptor are cross-cutting and are provided at
-application level in `app.module.ts`.
+statistics service). Authentication and user state are cross-cutting and are provided at application level in
+`app.config.ts`.
 
 ## Routing
 
-All routes are in `src/app/app-routing.module.ts`.
+All routes are in `src/app/app.routes.ts`.
 
 | Route prefix | Target | Frontend access check |
 |---|---|---|
 | `home`, `about/:selector`, `resources/:selector` | Home page, Joomla iframe loader | None (public) |
 | `country-pages`, `country/:code/...` | Country selector and country pages | None (public) |
 | `country/:code/configuration` | Country pages with override editing | No route guard; the component enables editing only for platform admins and `eosc-sb` coordinators/administrators |
-| `explore` | Lazy `ExploreModule` | None (public) |
-| `eoscreadiness` | Lazy `EoscReadinessDashboardModule` | Public, except `2021/investments` (`EoscReadinessGuard`) |
-| `country_selector`, `landing/country/:code`, `archive/**` | Landing pages and lazy `ArchiveModule` | `ArchiveGuardService`: `eosc-sb` coordinators and `eosc-sb` stakeholder admins only |
-| `contributions/:id/{contact,messages,...}` | Lazy `MessagingSystemModule` (contact form is public) | None at route level |
+| `explore` | Lazy explore routes (`explore.routes.ts`) | None (public) |
+| `eoscreadiness` | Lazy eosc readiness routes (`eosc-readiness-dashboard.routes.ts`) | Public, except `2021/investments` (`EoscReadinessGuard`) |
+| `country_selector`, `landing/country/:code`, `archive/**` | Landing pages and the lazy archive routes (`archive.routes.ts`) | `ArchiveGuardService`: `eosc-sb` coordinators and `eosc-sb` stakeholder admins only |
+| `contact` | Contact form, the lazy `CONTACT_ROUTES` of the messaging system (public) | None |
+| `contributions/:id/{contact,messages,...}` | Lazy `MESSAGING_SYSTEM_ROUTES` (contact form is public) | None at route level |
 | `contributions/:id/{stakeholder,coordinator,administrator,news-and-stories}` | Role homes defined in this repo | `AuthGuard` |
-| `contributions/:id/...` (dashboard, surveys, groups, support) | survey-tool's `ContributionsDashboardModule` | `AuthGuard` on every route |
+| `contributions/:id/...` (dashboard, surveys, groups, support) | survey-tool's lazy `CONTRIBUTIONS_DASHBOARD_ROUTES` | `AuthGuard` on every route |
 | `reportExport` | Report creation | `AuthGuard` |
 | `fb`, `fb/new-form`, `fb/:id/edit`, `invitation/accept/:token` | Form builder and invitations, registered by survey-tool through the empty-path fallback route | `AuthGuard` |
 | `profile` | User profile (survey-tool) | None at route level |
@@ -96,11 +97,11 @@ flowchart TB
 
 Dependency notes for maintainers:
 
-- survey-tool imports from the host (`src/app/shared/shared.module`, `HomeComponent`, and `environments/environment`),
+- survey-tool imports from the host (`FooterComponent` in `src/app/shared`, and `environments/environment`),
   and messaging-system-ui imports from the host environment and from survey-tool and catalogue-ui utilities. The
   submodules therefore cannot be built on their own. Only catalogue-ui is host-independent (it uses `APP_ENV`).
 - Extension point: survey-tool supplies `StakeholderMentionableUsersProvider` for catalogue-ui's `MentionableUsersProvider` token
-  (see `survey-tool.module.ts`).
+  (provided in `app.config.ts`).
 - Changes to a submodule are committed in that submodule's repository, then the pointer is bumped here.
 
 ## Build configurations

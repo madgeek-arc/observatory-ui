@@ -1,23 +1,34 @@
-import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy, signal } from "@angular/core";
 import { EoscReadinessDataService } from "../../../services/eosc-readiness-data.service";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { RawData } from "../../../../domain/raw-data";
+import { RawData } from "src/app/domain/raw-data";
 import { PdfExportService } from "../../../services/pdf-export.service";
 import { LegendOptions, PointOptionsObject, SeriesBarOptions } from "highcharts";
 import { ExploreService } from "../../explore.service";
+import { setAt } from "src/app/shared/utils/set-at";
+import { COMPARISON_SURVEY_YEARS, LATEST_SURVEY_YEAR } from "src/app/domain/survey-years";
 import { AreaMapsCardComponent, AreaMapTabConfig } from "../../area-maps-card/area-maps-card.component";
-import { monitoringMapCaptions, policesMapCaptions } from "../../../../domain/chart-captions";
-import { SidebarMobileToggleComponent } from "../../../../../survey-tool/app/shared/dashboard-side-menu/mobile-toggle/sidebar-mobile-toggle.component";
+import { monitoringMapCaptions, policesMapCaptions } from "src/app/domain/chart-captions";
+import { SidebarMobileToggleComponent } from "src/survey-tool/app/shared/dashboard-side-menu/mobile-toggle/sidebar-mobile-toggle.component";
 import {NgClass, NgOptimizedImage} from "@angular/common";
-import { ChartsModule } from "src/app/shared/charts/charts.module";
+import { TreeGraphComponent } from "src/app/shared/charts/tree-graph/tree-graph.component";
+import { BarOrColumnChartComponent } from "src/app/shared/charts/bar-chart/bar-or-column-chart.component";
 import * as Highcharts from "highcharts";
-import { PageContentComponent } from "../../../../../survey-tool/app/shared/page-content/page-content.component";
+import { PageContentComponent } from "src/survey-tool/app/shared/page-content/page-content.component";
 
 @Component({
     selector: 'app-open-science-by-area-training',
     templateUrl: './open-science-by-area-training.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [SidebarMobileToggleComponent, ChartsModule, NgOptimizedImage, PageContentComponent, NgClass, AreaMapsCardComponent]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+      SidebarMobileToggleComponent,
+      TreeGraphComponent,
+      BarOrColumnChartComponent,
+      NgOptimizedImage,
+      PageContentComponent,
+      NgClass,
+      AreaMapsCardComponent
+  ]
 })
 
 export class OpenScienceByAreaTrainingComponent implements OnInit {
@@ -25,20 +36,23 @@ export class OpenScienceByAreaTrainingComponent implements OnInit {
   protected trendService = inject(ExploreService);
 
   private destroyRef = inject(DestroyRef);
-  exportActive = false;
+  private queryData = inject(EoscReadinessDataService);
+  private pdfService = inject(PdfExportService);
+  private exploreService = inject(ExploreService);
+  exportActive = signal(false);
 
   smallScreen = false;
 
-  years = ['2023', '2024'];
-  year = this.years[this.years.length-1];
+  years = [...COMPARISON_SURVEY_YEARS];
+  year = LATEST_SURVEY_YEAR;
 
-  countriesWithPolicy: number[] = [];
-  countriesWithStrategy: number[] = [];
-  countriesWithMonitoring: number[] = [];
-  totalInvestments: number[] = [];
+  countriesWithPolicy = signal<number[]>([]);
+  countriesWithStrategy = signal<number[]>([]);
+  countriesWithMonitoring = signal<number[]>([]);
+  totalInvestments = signal<number[]>([]);
 
-  treeGraph: PointOptionsObject[] = [];
-  bar: SeriesBarOptions[] = [];
+  treeGraph = signal<PointOptionsObject[]>([]);
+  bar = signal<SeriesBarOptions[]>([]);
   legendOptions: LegendOptions = {
     align: 'center',
     verticalAlign: 'top',
@@ -74,9 +88,6 @@ export class OpenScienceByAreaTrainingComponent implements OnInit {
     yAxis: '',
   }
 
-  constructor(private queryData: EoscReadinessDataService, private pdfService: PdfExportService,
-              private exploreService: ExploreService) {}
-
   ngOnInit() {
     this.years.forEach((year, index) => {
       this.getCountriesWithPolicy(year, index);
@@ -94,7 +105,7 @@ export class OpenScienceByAreaTrainingComponent implements OnInit {
   getNationalMonitoring(year: string, index: number) {
     this.queryData.getQuestion(year, 'Question90').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: value => {
-        this.countriesWithMonitoring[index] = this.calculatePercentage(value, value.datasets[0].series.result.length);
+        setAt(this.countriesWithMonitoring, index, this.calculatePercentage(value, value.datasets[0].series.result.length));
       }
     });
   }
@@ -103,7 +114,7 @@ export class OpenScienceByAreaTrainingComponent implements OnInit {
   getCountriesWithFinancialStrategy(year: string, index: number) {
     this.queryData.getQuestion(year, 'Question43').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: value => {
-        this.countriesWithStrategy[index] = this.calculatePercentage(value, value.datasets[0].series.result.length);
+        setAt(this.countriesWithStrategy, index, this.calculatePercentage(value, value.datasets[0].series.result.length));
       }
     });
   }
@@ -112,7 +123,7 @@ export class OpenScienceByAreaTrainingComponent implements OnInit {
   getTotalInvestments(year: string, index: number) {
     this.queryData.getQuestion(year, 'Question92').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: value => {
-        this.totalInvestments[index] = this.calculateSum(value);
+        setAt(this.totalInvestments, index, this.calculateSum(value));
       }
     });
   }
@@ -121,7 +132,7 @@ export class OpenScienceByAreaTrainingComponent implements OnInit {
   getCountriesWithPolicy(year: string, index: number) {
     this.queryData.getQuestion(year, 'Question42').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: value => {
-        this.countriesWithPolicy[index] = this.calculatePercentage(value, value.datasets[0].series.result.length);
+        setAt(this.countriesWithPolicy, index, this.calculatePercentage(value, value.datasets[0].series.result.length));
       }
     });
   }
@@ -130,19 +141,19 @@ export class OpenScienceByAreaTrainingComponent implements OnInit {
   getTreeGraphData(question: string) {
     this.queryData.getQuestion(this.year, question).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(
       res => {
-        this.bar = this.exploreService.createInvestmentsBar(res);
-        this.treeGraph = this.exploreService.createRanges(res);
+        this.bar.set(this.exploreService.createInvestmentsBar(res));
+        this.treeGraph.set(this.exploreService.createRanges(res));
       }
     );
   }
 
   /** Export to PDF -----------------------------------------------------------------------------------------------> **/
   exportToPDF(contents: HTMLElement[], filename?: string) {
-    this.exportActive = true
+    this.exportActive.set(true)
     this.pdfService.export(contents, filename).then(() => {
-      this.exportActive = false;
+      this.exportActive.set(false);
     }).catch((error) => {
-      this.exportActive = false;
+      this.exportActive.set(false);
       console.error('Error during PDF generation:', error);
     });
   }

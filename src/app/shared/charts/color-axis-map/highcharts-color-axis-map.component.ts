@@ -1,26 +1,27 @@
 import * as Highcharts from "highcharts/highmaps";
 import { SeriesMapDataOptions } from "highcharts/highmaps";
-import { Component, Input, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { Component, Input, SimpleChanges, ChangeDetectionStrategy, signal } from "@angular/core";
 import { ColorAxisOptions, LegendOptions } from "highcharts";
 import HC_exporting from 'highcharts/modules/exporting';
 import HC_ExportingOffline from 'highcharts/modules/offline-exporting';
 import ExportData from 'highcharts/modules/export-data';
-import { colorAxisDataWithZeroValue } from "../../../domain/categorizedAreaData";
+import { colorAxisDataWithZeroValue } from "src/app/domain/categorizedAreaData";
+import worldMapJson from '@highcharts/map-collection/custom/world-highres3.topo.json';
+import { HighchartsChartModule } from "highcharts-angular";
 
 HC_exporting(Highcharts);
 HC_ExportingOffline(Highcharts);
 ExportData(Highcharts);
 
-declare var require: any;
-const worldMap = require('@highcharts/map-collection/custom/world-highres3.topo.json');
+const worldMap: any = worldMapJson;
 let componentContext;
 
 @Component({
     selector: 'app-highcharts-color-axis',
     templateUrl: 'highcharts-color-axis-map.component.html',
     styles: ['#container {display: block; width: 100%; height: 100%; }'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [HighchartsChartModule]
 })
 
 export class HighchartsColorAxisMapComponent {
@@ -43,7 +44,8 @@ export class HighchartsColorAxisMapComponent {
   chartOptions: Highcharts.Options;
   dataForInitialization = colorAxisDataWithZeroValue;
 
-  ready: boolean = false;
+  // set from a timeout in ngOnChanges, so it has to be a signal for the OnPush view to refresh
+  ready = signal(false);
 
   constructor() {
     componentContext = this;
@@ -52,7 +54,7 @@ export class HighchartsColorAxisMapComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.ready = false;
+    this.ready.set(false);
     const componentContext = this, chart = this.chart;
 
     if (this.mapData?.length >= 0) {
@@ -82,7 +84,7 @@ export class HighchartsColorAxisMapComponent {
         componentContext.chartOptions.legend = this.legend;
         // console.log(componentContext.chartOptions.series)
         // chart.hideLoading();
-        this.ready = true;
+        this.ready.set(true);
         componentContext.updateFlag = true;
       }, 0);
     }

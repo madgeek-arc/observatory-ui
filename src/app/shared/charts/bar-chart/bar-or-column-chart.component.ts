@@ -3,8 +3,9 @@ import { LegendOptions, SeriesOptionsType } from "highcharts";
 import * as Highcharts from "highcharts";
 import Exporting from 'highcharts/modules/exporting';
 import ExportData from 'highcharts/modules/export-data';
-import {colors} from "../../../domain/chart-color-palette";
+import {colors} from "src/app/domain/chart-color-palette";
 import {renderLogo} from "../highcharts-functions";
+import { HighchartsChartModule } from "highcharts-angular";
 
 Exporting(Highcharts);
 ExportData(Highcharts);
@@ -13,8 +14,8 @@ ExportData(Highcharts);
 @Component({
     selector: 'app-multi-chart',
     template: '<highcharts-chart [Highcharts]="Highcharts" [options]="chartOptions" [callbackFunction]="chartCallback" style="width: 100%; height: 100%; display: block;"></highcharts-chart>',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [HighchartsChartModule]
 })
 
 export class BarOrColumnChartComponent implements OnInit, OnChanges {
@@ -44,9 +45,10 @@ export class BarOrColumnChartComponent implements OnInit, OnChanges {
   chartOptions: Highcharts.Options = {};
 
   ngOnInit() {
-    (Highcharts as any).Templating = (Highcharts as any).Templating || {};
-    (Highcharts as any).Templating.helpers = (Highcharts as any).Templating.helpers || {};
-    (Highcharts as any).Templating.helpers.abs = (value: number) => Math.abs(value);
+    // Members are set on the Templating object: the esbuild builder rejects assigning to the Highcharts namespace import
+    const templating = (Highcharts as any).Templating;
+    templating.helpers = templating.helpers || {};
+    templating.helpers.abs = (value: number) => Math.abs(value);
 
     Highcharts.setOptions({
       lang: {

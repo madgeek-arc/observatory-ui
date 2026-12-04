@@ -31,7 +31,7 @@
           <span class="material-symbols-outlined indicator-caret">{{ isExpanded(g.group) ? 'arrow_drop_down' : 'arrow_right' }}</span>
 
           <span class="uk-text-small" style="flex: 1 1 auto; min-width: 0;"
-                [class.uk-text-muted]="!groupEnabled(g.group)">{{ g.group }}</span>
+                [class.uk-text-muted]="!groupEnabled(g.group)">{{ sectionLabel(g.group) }}</span>
 
           <span class="uk-text-small uk-text-meta uk-margin-small-right">
             {{ service.groupVisibleCount(g.group) }}/{{ service.groupTotal(g.group) }}

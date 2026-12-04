@@ -4,7 +4,8 @@ import Exporting from 'highcharts/modules/exporting';
 import ExportData from 'highcharts/modules/export-data';
 import { PointOptionsObject, SeriesBubbleOptions } from "highcharts";
 import { renderLogo } from "../highcharts-functions";
-import { colors } from "../../../domain/chart-color-palette";
+import { colors } from "src/app/domain/chart-color-palette";
+import { HighchartsChartModule } from "highcharts-angular";
 
 Exporting(Highcharts);
 ExportData(Highcharts);
@@ -12,8 +13,8 @@ ExportData(Highcharts);
 @Component({
     selector: 'app-bubble-chart',
     template: '<highcharts-chart [Highcharts]="Highcharts" [options]="chartOptions" [callbackFunction]="chartCallback" style="width: 100%; height: 100%; display: block;"></highcharts-chart>',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [HighchartsChartModule]
 })
 
 export class BubbleChartComponent implements OnChanges {
