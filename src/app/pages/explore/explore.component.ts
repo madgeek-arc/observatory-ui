@@ -52,8 +52,8 @@ export class ExploreComponent implements OnInit {
     this.menuItems[0].items.push(new MenuItem('0-5', 'Repositories', null, '/explore/open-science-by-area/repositories', null, {name: 'Repositories'}));
     this.menuItems[0].items.push(new MenuItem('0-6', 'Open Science Training', null, '/explore/open-science-by-area/training', null, {name: 'OS Training'}));
     this.menuItems[0].items.push(new MenuItem('0-7', 'Open Source Software', null, '/explore/open-science-by-area/software', null, {name: 'Open Software'}));
-    this.menuItems[0].items.push(new MenuItem('0-8', 'Licensing', null, '/explore/open-science-by-area/licensing', null, {name: 'Licensing'}, null, 'custom-disabled-link'));
-    this.menuItems[0].items.push(new MenuItem('0-9', 'Persistent Identifiers', null, '/explore/open-science-by-area/persistentIdentifiers', null, {name: 'Persistent Identifiers'}, null, 'custom-disabled-link'));
+    this.menuItems[0].items.push(new MenuItem('0-8', 'Licensing', null, '', null, {name: 'Licensing'}, null, 'custom-disabled-link'));
+    this.menuItems[0].items.push(new MenuItem('0-9', 'Persistent Identifiers', null, '', null, {name: 'Persistent Identifiers'}, null, 'custom-disabled-link'));
 
     // Main menu items
     this.menuItems.push(new MenuItem('1', 'Open Science Trends', null, '/explore/open-science-trends', null, {name: 'OS Trends'}));
