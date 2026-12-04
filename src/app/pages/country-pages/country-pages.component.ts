@@ -13,7 +13,7 @@ import {
 } from "src/survey-tool/app/shared/dashboard-side-menu/dashboard-side-menu.service";
 import { forkJoin, of } from "rxjs";
 import { catchError, map, switchMap } from "rxjs/operators";
-import { WidgetConfig } from "../../domain/country-page-indicators";
+import { sectionGroup, sectionLabel, WidgetConfig } from "../../domain/country-page-indicators";
 import { COMPARISON_SURVEY_YEARS, surveyModelId } from "../../domain/survey-years";
 import {
   CountryPageIndicatorsService, DefaultsDoc, EditingScope,
@@ -216,7 +216,7 @@ export class CountryPagesComponent implements OnInit {
     menuItems.push(new MenuItem('6', 'Citizen Science', null, base + '/citizen-science', null, {}));
     menuItems.push(new MenuItem('7', 'Repositories', null, base + '/repositories', null, {}));
     menuItems.push(new MenuItem('8', 'Open Science Training', null, base + '/science-training', null, {}));
-    menuItems.push(new MenuItem('9', 'Open Software', null, base + '/open-software', null, {}));
+    menuItems.push(new MenuItem('9', sectionLabel('Open Software'), null, base + '/open-software', null, {}));
 
     this.menuItems = menuItems;
     this.applyMenuHiddenState();
@@ -227,7 +227,7 @@ export class CountryPagesComponent implements OnInit {
    * Config preview only: flag each section's menu item when its group has no visible card left, so
    * the shared sidebar strikes the label (`.menu-item-hidden`). Mirrors the in-page hidden notice —
    * both derive from `groupVisibleCount === 0`. Public pages don't strike (hidden sections are
-   * dropped there instead). The menu item titles match the catalog `group` labels 1:1.
+   * dropped there instead). The menu item titles are the catalog `group` labels, renamed only through sectionLabel().
    */
   private applyMenuHiddenState(): boolean {
     if (!this.isConfigMode) {
@@ -235,8 +235,9 @@ export class CountryPagesComponent implements OnInit {
     }
     let changed = false;
     for (const item of this.menuItems) {
-      const hidden = this.indicatorsService.groupTotal(item.title) > 0
-        && this.indicatorsService.groupVisibleCount(item.title) === 0;
+      const group = sectionGroup(item.title);
+      const hidden = this.indicatorsService.groupTotal(group) > 0
+        && this.indicatorsService.groupVisibleCount(group) === 0;
       const customClass = hidden ? 'menu-item-hidden' : null;
       if (item.customClass !== customClass) {
         item.customClass = customClass;

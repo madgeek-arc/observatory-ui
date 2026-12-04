@@ -2,7 +2,7 @@ import { Component, computed, ElementRef, inject, signal, viewChild, ChangeDetec
 import { FormsModule } from "@angular/forms";
 import * as UIkit from "uikit";
 import {
-  COUNTRY_PAGE_WIDGETS, WidgetConfig
+  COUNTRY_PAGE_WIDGETS, sectionLabel, WidgetConfig
 } from "src/app/domain/country-page-indicators";
 import { CountryPageIndicatorsService } from "../../country-pages/services/country-page-indicators.service";
 
@@ -33,6 +33,7 @@ interface IndicatorGroupView {
 })
 export class IndicatorListComponent {
   protected readonly service = inject(CountryPageIndicatorsService);
+  protected readonly sectionLabel = sectionLabel;
 
   /** The `<ul uk-accordion>` element, so the bulk buttons can drive UIkit's accordion API. */
   private readonly accordionRef = viewChild<ElementRef<HTMLElement>>('accordion');
@@ -53,7 +54,7 @@ export class IndicatorListComponent {
     return GROUP_ORDER
       .map(group => {
         const all = COUNTRY_PAGE_WIDGETS.filter(i => i.group === group);
-        if (!term || group.toLowerCase().includes(term)) {
+        if (!term || sectionLabel(group).toLowerCase().includes(term)) {
           return { group, indicators: all };
         }
         return { group, indicators: all.filter(i => i.label.toLowerCase().includes(term)) };

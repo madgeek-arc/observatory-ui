@@ -103,7 +103,7 @@ export class InvestmentsInEoscComponent implements OnInit {
   totalInvestments = signal<number[]>([]);
 
   barChartTitles = {
-    title: 'Overview of investments in EOSC and Open Science in European Countries',
+    title: 'Overview of investments in EOSC and Open Science in European Countries in '+ (+this.year-1),
     xAxis: '',
     yAxis: '',
   }
@@ -208,7 +208,7 @@ export class InvestmentsInEoscComponent implements OnInit {
   }
 
   createPieSeries(data: RawData[]) {
-    const names = ['Citizen Science', 'Software', 'Open Data', 'FAIR Data', 'Services in EOSC', 'Repositories', 'Open Access', 'Other'];
+    const names = ['Citizen Science', 'Open Source Software', 'Open Data', 'FAIR Data', 'Services in EOSC', 'Repositories', 'Open Access to Publications', 'Other'];
     const series = [{
       minPointSize: 10,
       innerSize: '20%',

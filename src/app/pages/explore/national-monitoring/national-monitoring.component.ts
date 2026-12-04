@@ -11,7 +11,7 @@ import { PdfExportService } from "../../services/pdf-export.service";
 import { StakeholdersService } from "src/survey-tool/app/services/stakeholders.service";
 import { ExploreService } from "../explore.service";
 import { setAt } from "src/app/shared/utils/set-at";
-import { LATEST_SURVEY_YEAR, SURVEY_YEARS, surveyModelId } from "src/app/domain/survey-years";
+import { LATEST_SURVEY_YEAR, SURVEY_YEARS, surveyModelId, surveyYearsLabel } from "src/app/domain/survey-years";
 import { CategorizedAreaData } from "src/app/domain/categorizedAreaData";
 import { monitoringMapCaptions, openScienceAreas } from "src/app/domain/chart-captions";
 import { SidebarMobileToggleComponent } from "src/survey-tool/app/shared/dashboard-side-menu/mobile-toggle/sidebar-mobile-toggle.component";
@@ -43,6 +43,7 @@ export class NationalMonitoringComponent implements OnInit {
 
   years = [...SURVEY_YEARS];
   year = LATEST_SURVEY_YEAR;
+  readonly yearsLabel = surveyYearsLabel(this.years);
 
   tableData = signal<string[][]>([]);
 
@@ -70,7 +71,7 @@ export class NationalMonitoringComponent implements OnInit {
 
   openScienceAreas = this.columnChartCategories;
 
-  mapTitles = ['National Monitoring on Open Access publications', 'National Monitoring on Data Management', 'National Monitoring on FAIR Data', 'National Monitoring on Open Data', 'National Monitoring on Open Sources Software', 'National Monitoring on offering services through EOSC', 'National Monitoring on Connecting Repositories to EOSC', 'National Monitoring on Data Stewardship', 'National Monitoring on Long-term Data Preservation', 'National Monitoring on Skills/Training in Open Science', 'National Monitoring on incentives/rewards for Open Science', 'National Monitoring on Citizen Science'];
+  mapTitles = ['National Monitoring on Open Access publications', 'National Monitoring on Data Management', 'National Monitoring on FAIR Data', 'National Monitoring on Open Data', 'National Monitoring on Open Source Software', 'National Monitoring on offering services through EOSC', 'National Monitoring on Connecting Repositories to EOSC', 'National Monitoring on Data Stewardship', 'National Monitoring on Long-term Data Preservation', 'National Monitoring on Skills/Training in Open Science', 'National Monitoring on incentives/rewards for Open Science', 'National Monitoring on Citizen Science'];
 
   monitoringRawData: RawData = new RawData();
   monitoringMapData = signal<CategorizedAreaData>(new CategorizedAreaData());
@@ -131,7 +132,7 @@ export class NationalMonitoringComponent implements OnInit {
         break;
       case 4:
         if (!this.questionsDataArray()[index])
-          this.getMonitoring('Question70', index, 2); // National Monitoring on Open Sources Software
+          this.getMonitoring('Question70', index, 2); // National Monitoring on Open Source Software
         break;
       case 5:
         if (!this.questionsDataArray()[index])

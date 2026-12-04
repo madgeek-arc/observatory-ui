@@ -6,7 +6,7 @@ import { trendOfOAPublications, trendOfOpenData } from "../OSO-stats-queries/exp
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { PdfExportService } from "../../services/pdf-export.service";
 import { ExploreService } from "../explore.service";
-import { LATEST_SURVEY_YEAR, SURVEY_YEARS } from "src/app/domain/survey-years";
+import { LATEST_SURVEY_YEAR, SURVEY_YEARS, surveyYearsLabel } from "src/app/domain/survey-years";
 import {
   SidebarMobileToggleComponent
 } from "src/survey-tool/app/shared/dashboard-side-menu/mobile-toggle/sidebar-mobile-toggle.component";
@@ -40,8 +40,9 @@ export class OpenScienceTrendsComponent implements OnInit {
 
   years = [...SURVEY_YEARS];
   year = LATEST_SURVEY_YEAR;
+  readonly yearsLabel = surveyYearsLabel(this.years);
 
-  columnChartCategories = ['Open Access Publications', 'Fair Data', 'Data Management', 'Open Data', 'Open Software', 'Services', 'Connecting repositories to EOSC', 'Data Stewardship', 'Long-term Data Preservation', 'Skills / Training', 'Incentives / Rewards for OS', 'Citizen Science'];
+  columnChartCategories = ['Open Access Publications', 'FAIR Data', 'Data Management', 'Open Data', 'Open Source Software', 'Services', 'Connecting repositories to EOSC', 'Data Stewardship', 'Long-term Data Preservation', 'Skills / Training', 'Incentives / Rewards for OS', 'Citizen Science'];
 
   columnChartSeries = signal<SeriesOptionsType[]>([]);
   // Filled one response per year; the signal gets the sorted series once every year has arrived
