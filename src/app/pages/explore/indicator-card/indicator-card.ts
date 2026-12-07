@@ -77,6 +77,45 @@ const RENDER_STYLE_TO_VIEW: Record<RenderStyle, CardViewKind> = {
   COUNT_BY_AREA_WITH_AVERAGE: 'count-by-area-with-average'
 };
 
+/** How a card's chart shows its values, so the EU average / median footer can show them the same way.
+ *  'as-sent': as the backend sends them (view.format: number, currency or percentage).
+ *  'share': the card view turns them into % of the total itself (e.g. value / total * 100, stacking: 'percent').
+ *  'amount-share-switch': the card has an Amount / Share switch; the format follows it (stackedMode).
+ *  Filled in by reading each card view's code: when a card view changes how it shows values, update it here. */
+export type FooterValueMode = 'as-sent' | 'share' | 'amount-share-switch';
+
+const FOOTER_VALUE_MODE_BY_CARD_VIEW: Record<CardViewKind, FooterValueMode> = {
+  'eu-snapshot': 'as-sent',
+  'eu-trend': 'as-sent',
+  'countries-trend': 'as-sent',
+  'countries-snapshot': 'as-sent',
+  'policy-map': 'as-sent',
+  'policy-countries': 'as-sent',
+  'stacked-column': 'share',                    // stacking: 'percent'
+  'access-type-trend': 'share',                 // selector-trend: value / total * 100
+  'access-type-dot-plot': 'share',              // selector-dot-plot: value / total * 100
+  'access-type-countries-trend': 'share',       // selector-countries-trend: value / total * 100
+  'choropleth-top-countries': 'as-sent',
+  'eu-column-trend': 'as-sent',
+  'countries-column-trend': 'as-sent',
+  'selector-bar-chart': 'as-sent',
+  'selector-yes-no-table': 'as-sent',
+  'stacked-bar-with-progress': 'share',         // bar and rows in %, values in grey
+  'stacked-column-with-totals': 'as-sent',      // columns in counts, only the headline is %
+  'year-adopted-table': 'as-sent',
+  'coverage-trend': 'as-sent',
+  'multi-stacked-bars': 'share',                // bars are 100% of each country's total
+  'composite-column': 'as-sent',
+  'composite-columns-line': 'as-sent',          // columns in counts / €, only the headline is %
+  'selector-share-trend': 'share',              // value / total * 100
+  'pie-with-progress': 'share',                 // pie and rows in %, amounts in grey
+  'progress-bars-num-percentage': 'as-sent',    // value in bold, % in grey
+  'eu-average-column-trend': 'as-sent',
+  'stacked-column-amount-share': 'amount-share-switch',
+  'tabbed-countries-trend': 'as-sent',
+  'count-by-area-with-average': 'as-sent'
+};
+
 /** Finds the one view matching the current countryScope/timeScope — shared by
  *  resolveCardViewKind() below and by IndicatorCard's own currentView(), which also
  *  needs the view's selector (dimension name), not just its renderStyle. */
@@ -267,12 +306,22 @@ export class IndicatorCard {
     const categoryLabel = (categoryCode: string) =>
       this.breakdownMembers()?.find(categoryMember => categoryMember.code === categoryCode)?.label ?? categoryCode;
 
-    const formattedValue = (statistic: string, categoryCode?: string) => formatIfNumber(
-      endYearEntries.find(entry =>
+    // When the chart shows shares, the EU average is shown as a share too: AVG of the category / sum of the
+    // AVGs of all categories × 100. Every average holds all countries, so this is the EU-wide share.
+    // The median stays a count: each category's median comes from a different country.
+    const averageTotal = allCountries.series
+      .filter(entry => entry.dimensions['period'] === year && entry.dimensions['aggregation'] === 'AVG')
+      .reduce((sum, entry) => sum + (typeof entry.value === 'number' ? entry.value : 0), 0);
+    const showAverageAsShare = this.chartShowsShares() && !!categoryDimension && averageTotal > 0;
+
+    const formattedValue = (statistic: string, categoryCode?: string) => {
+      const value = endYearEntries.find(entry =>
         entry.dimensions['aggregation'] === statistic
-        && (!categoryCode || entry.dimensions[categoryDimension] === categoryCode))?.value,
-      this.format()
-    );
+        && (!categoryCode || entry.dimensions[categoryDimension] === categoryCode))?.value;
+      return statistic === 'AVG' && showAverageAsShare && typeof value === 'number'
+        ? formatIfNumber(value / averageTotal * 100, 'percentage')
+        : formatIfNumber(value, this.format());
+    };
     const rowTitles: Record<string, string> = { AVG: 'EU Average', MEDIAN: 'EU Median' };
     const rows = this.aggregations()   // ticked AND supported
       .map(statistic => ({
@@ -319,6 +368,17 @@ export class IndicatorCard {
   readonly cardViewKind = computed<CardViewKind | undefined>(() =>
     resolveCardViewKind(this.currentView(), this.effectiveRenderStyle())
   );
+
+  /** True when the chart shown turns the values into % of the total (see FOOTER_VALUE_MODE_BY_CARD_VIEW),
+   *  so the footer shows the EU average as a share too. */
+  private readonly chartShowsShares = computed(() => {
+    const cardViewKind = this.cardViewKind();
+    if (!cardViewKind) {
+      return false;
+    }
+    const mode = FOOTER_VALUE_MODE_BY_CARD_VIEW[cardViewKind];
+    return mode === 'share' || (mode === 'amount-share-switch' && this.stackedMode() === 'share');
+  });
 
   /** The selector member the child view shows. Resets to undefined whenever the view changes, so a
    *  member reported by a previous view (e.g. the trend) doesn't stick to a view that shows all members. */
