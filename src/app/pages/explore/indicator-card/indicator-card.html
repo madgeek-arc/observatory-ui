@@ -214,26 +214,48 @@
     @if ((summary && summary.rows.length > 0) || noData || advancedAnalyticsUnavailable()) {
       <div class="uk-card-footer" style="border-top: 1px solid #eee;">
         @if (summary && summary.columns.length > 0 && summary.rows.length > 0) {
-          <!-- Split per category: categories as columns (same order as the legend), one row per statistic. -->
           <table class="uk-table uk-table-small uk-table-justify uk-margin-remove uk-text-small">
-            <thead>
-              <tr>
-                <th></th>
-                @for (column of summary.columns; track column) {
-                  <th class="uk-text-right uk-text-meta">{{ column }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of summary.rows; track row.title) {
+            @if (currentView()?.fullWidth) {
+              <!-- Full-width card: categories as columns (same order as the legend), one row per statistic. -->
+              <thead>
                 <tr>
-                  <td class="uk-text-meta uk-text-nowrap">{{ row.title }} ({{ summary.year }})</td>
-                  @for (value of row.values; track $index) {
-                    <td class="uk-text-right uk-text-bold">{{ value ?? '–' }}</td>
+                  <th class="uk-padding-remove-vertical"></th>
+                  @for (column of summary.columns; track column) {
+                    <th class="uk-text-right uk-text-meta uk-padding-remove-vertical" style="text-transform: none;">{{ column }}</th>
                   }
                 </tr>
-              }
-            </tbody>
+              </thead>
+              <tbody>
+                @for (row of summary.rows; track row.title) {
+                  <tr>
+                    <td class="uk-text-meta uk-text-nowrap uk-padding-remove-vertical">{{ row.title }} ({{ summary.year }})</td>
+                    @for (value of row.values; track $index) {
+                      <td class="uk-text-right uk-text-bold uk-padding-remove-vertical">{{ value ?? '–' }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            } @else {
+              <!-- Half-width card: too narrow for a column per category, so categories as rows (legend order), one column per statistic. -->
+              <thead>
+                <tr>
+                  <th class="uk-padding-remove-vertical"></th>
+                  @for (row of summary.rows; track row.title) {
+                    <th class="uk-text-right uk-text-meta uk-text-nowrap uk-padding-remove-vertical" style="text-transform: none;">{{ row.title }} ({{ summary.year }})</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (column of summary.columns; track column; let columnIndex = $index) {
+                  <tr>
+                    <td class="uk-text-meta uk-padding-remove-vertical">{{ column }}</td>
+                    @for (row of summary.rows; track row.title) {
+                      <td class="uk-text-right uk-text-bold uk-padding-remove-vertical">{{ row.values[columnIndex] ?? '–' }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            }
           </table>
         } @else {
           <!-- One value per statistic: unchanged one-liners. -->
