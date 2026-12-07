@@ -80,7 +80,12 @@ export class CountriesTrendCardView {
         type: 'line' as const,
         name: country.name,
         color: country.color,
-        data: finalValues.map(value => ({ y: value, formattedValue: formatIfNumber(value, format) }))
+        data: finalValues.map((value, index) => ({
+          y: value,
+          formattedValue: formatIfNumber(value, format),
+          // A point with no neighbour draws no line segment, so show it as a dot
+          marker: { enabled: value !== null && finalValues[index - 1] == null && finalValues[index + 1] == null }
+        }))
       };
     });
 
