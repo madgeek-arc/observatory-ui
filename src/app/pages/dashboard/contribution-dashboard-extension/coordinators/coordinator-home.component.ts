@@ -11,6 +11,7 @@ import {catchError, filter, map, shareReplay, switchMap, tap} from "rxjs/operato
 import { StackedColumnComponent } from "src/app/shared/charts/stacked-column-chart/stacked-column.component";
 import {NgSelectModule} from "@ng-select/ng-select";
 import {FormsModule} from "@angular/forms";
+import { colors } from "src/app/domain/chart-color-palette";
 
 
 
@@ -133,7 +134,7 @@ export class CoordinatorHomeComponent implements OnInit {
             name: 'Page Views',
             type: 'column',
             data: finalValues,
-            color: '#11a18d',
+            color: colors[0],
             showInLegend: false
           }]);
           this.totalExploreViews.set(finalValues.reduce((a, b) => a + b, 0));
@@ -169,7 +170,7 @@ export class CoordinatorHomeComponent implements OnInit {
             name: 'Page Views',
             type: 'column',
             data: finalValues,
-            color: '#3498db',
+            color: colors[0],
             showInLegend: false
           }]);
           this.totalCountryViews.set(finalValues.reduce((a, b) => a + b, 0));
