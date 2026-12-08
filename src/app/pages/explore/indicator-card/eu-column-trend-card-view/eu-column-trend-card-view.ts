@@ -2,10 +2,10 @@ import { Component, computed, inject, input } from "@angular/core";
 import { HighchartsChartModule } from "highcharts-angular";
 import * as Highcharts from "highcharts";
 import { colors } from "../../../../domain/chart-color-palette";
-import { CustomSearchService, dataOf, IndicatorPresetQueryRequest } from "../../custom-search/services/custom-search.service";
+import { CustomSearchService, dataOf, hasNumericValue, IndicatorPresetQueryRequest } from "../../custom-search/services/custom-search.service";
 import { CardState } from "../../../../shared/card-state/card-state";
 import { IndicatorFormat } from "../../../../domain/explore-indicators";
-import { axisLabelFormatter, formatIndicatorValue } from "../../../../domain/format-indicator-value";
+import { axisLabelFormatter, formatIfNumber } from "../../../../domain/format-indicator-value";
 
 @Component({
   selector: 'app-eu-column-trend-card-view',
@@ -35,19 +35,22 @@ export class EuColumnTrendCardView {
   private readonly response = computed(() => dataOf(this.state()));
 
   /** One total per year, summed across every country — the response gives us
-   *  per-country per-year points, not a pre-aggregated EU total. */
+   *  per-country per-year points, not a pre-aggregated EU total.
+   *  A year with no numeric value stays in the list as null, so it keeps its place on the axis. */
   private readonly yearlyTotals = computed(() => {
     const response = this.response();
     if (!response) {
       return undefined;
     }
-    const sums = new Map<string, number>();
+    const sums = new Map<string, number | null>();
     for (const point of response.data) {
-      if (typeof point.value !== 'number') {
-        continue;
-      }
       const year = point.dimensions['period'];
-      sums.set(year, (sums.get(year) ?? 0) + point.value);
+      const sum = sums.get(year) ?? null;
+      if (typeof point.value === 'number') {
+        sums.set(year, (sum ?? 0) + point.value);
+      } else {
+        sums.set(year, sum);
+      }
     }
     return [...sums.entries()].sort(([a], [b]) => a.localeCompare(b));
   });
@@ -76,10 +79,10 @@ export class EuColumnTrendCardView {
       series: [{
         type: 'column',
         name: 'Total',
-        data: totals.map(([, value]) => ({ y: value, formattedValue: formatIndicatorValue(value, format) }))
+        data: totals.map(([, value]) => ({ y: value, formattedValue: formatIfNumber(value, format) }))
       }]
     };
   });
 
-  readonly isEmpty = computed(() => (this.yearlyTotals() ?? []).length === 0);
+  readonly isEmpty = computed(() => !hasNumericValue(this.response()));
 }
