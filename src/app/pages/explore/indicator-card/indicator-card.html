@@ -211,7 +211,7 @@
   @if (!needsCountrySelection()) {
     @let summary = summaryRow();
     @let noData = !!summary && summary.rows.length === 0;
-    @if ((summary && summary.rows.length > 0) || noData || advancedAnalyticsUnavailable()) {
+    @if ((summary && summary.rows.length > 0) || noData || advancedAnalyticsUnavailable() || allCountriesFailed()) {
       <div class="uk-card-footer" style="border-top: 1px solid #eee;">
         @if (summary && summary.columns.length > 0 && summary.rows.length > 0) {
           <table class="uk-table uk-table-small uk-table-justify uk-margin-remove uk-text-small">
@@ -259,12 +259,15 @@
           </table>
         } @else {
           <!-- One value per statistic: unchanged one-liners. -->
-          <div class="uk-flex uk-flex-middle" style="gap: 40px;" [class.uk-flex-center]="noData || advancedAnalyticsUnavailable()">
+          <div class="uk-flex uk-flex-middle" style="gap: 40px;" [class.uk-flex-center]="noData || advancedAnalyticsUnavailable() || allCountriesFailed()">
             @if (advancedAnalyticsUnavailable()) {
               <span class="uk-text-small uk-text-meta">Advanced analytics are not available for this indicator</span>
             }
             @if (noData) {
               <span class="uk-text-small uk-text-meta">No EU average or median data available for {{ summary.year }}</span>
+            }
+            @if (allCountriesFailed()) {
+              <span class="uk-text-small uk-text-meta">Couldn't load the EU average and median.</span>
             }
             @if (summary) {
               @for (row of summary.rows; track row.title) {

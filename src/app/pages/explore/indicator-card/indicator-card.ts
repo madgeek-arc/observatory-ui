@@ -250,7 +250,8 @@ export class IndicatorCard {
     aggregations: this.requestedAggregations()
   } as const));
 
-  /** The backend's per-year all-countries values, or undefined when nothing is ticked or the call failed.
+  /** The backend's per-year all-countries values, undefined when nothing is ticked (or still loading),
+   *  'failed' when the call failed.
    *  switchMap drops an older in-flight call when the params change, so a slow old answer can't win. */
   private readonly allCountries = toSignal(
     toObservable(this.allCountriesParams).pipe(
@@ -262,17 +263,26 @@ export class IndicatorCard {
                 const block = response.statistics.find(b => b.kind === 'ACROSS_COUNTRIES');
                 return { series: block?.data ?? [], dimensions: block?.dimensions ?? [] };
               }),
-              catchError(() => of(undefined))
+              catchError(() => of('failed' as const))
             )
       )
     )
   );
 
+  /** True when the footer's call failed, so the footer can say so instead of disappearing. */
+  readonly allCountriesFailed = computed(() => this.allCountries() === 'failed');
+
+  /** The answer itself, or undefined when there is none (not ticked, loading, or failed). */
+  private readonly allCountriesAnswer = computed(() => {
+    const allCountries = this.allCountries();
+    return allCountries === 'failed' ? undefined : allCountries;
+  });
+
   /** Take the list from the answer.
    * Looks for the first item that is not period and not aggregation.
    * If nothing was found (or there's no answer yet), it returns an empty string.*/
   private readonly breakdownDimension = computed(() =>
-    this.allCountries()?.dimensions.find(d => d !== 'period' && d !== 'aggregation') ?? ''
+    this.allCountriesAnswer()?.dimensions.find(d => d !== 'period' && d !== 'aggregation') ?? ''
   );
 
   /** Labels for the footer when it lists every member (e.g. OA_WITH_LICENSE → "Open Access with licence"). */
@@ -284,7 +294,7 @@ export class IndicatorCard {
    *  columns holds the category labels when the view shows every category (e.g. all access types),
    *  and is empty when there is a single value per row. Rows with no value at all are left out. */
   readonly summaryRow = computed(() => {
-    const allCountries = this.allCountries();
+    const allCountries = this.allCountriesAnswer();
     if (!allCountries) {
       return undefined;
     }
