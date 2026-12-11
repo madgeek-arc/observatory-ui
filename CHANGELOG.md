@@ -88,6 +88,44 @@
 * Various bug fixes for country pages ([19bb7f1](https://github.com/madgeek-arc/observatory-ui/commit/19bb7f15bdb27dde2c028f72b571e04df199b94a))
 * Various changes from recommendations ([e5dc474](https://github.com/madgeek-arc/observatory-ui/commit/e5dc4742d53e0dc6f9f8dfef6a5240fc92ba6b8e))
 
+## [4.6.0](https://github.com/madgeek-arc/observatory-ui/compare/4.5.0...4.6.0) (2026-12-11)
+
+
+### Features
+
+* **app:** show a not-found page for unknown URLs ([15c8e75](https://github.com/madgeek-arc/observatory-ui/commit/15c8e7526d22819cd90ad99f427d0fd478475563))
+* **contributions:** redesign the survey responses and stakeholders pages ([c2b3ff8](https://github.com/madgeek-arc/observatory-ui/commit/c2b3ff83892ef7a59118973970d2a5490692f357))
+* **country-pages:** use the 2025 survey year from survey-years ([4bf9ce0](https://github.com/madgeek-arc/observatory-ui/commit/4bf9ce083ce3b605e5b901252b173e7c474137d4))
+* **country-pages:** use the 2025 survey year from survey-years ([c1b3691](https://github.com/madgeek-arc/observatory-ui/commit/c1b369166df3003dd4ede8a133af92598fe7b41e))
+* **explore:** add the 2025 survey year, driven by one list ([6bb63ac](https://github.com/madgeek-arc/observatory-ui/commit/6bb63ac4d88482da1dde191d431e35a82e69e1de))
+* **theme:** add avatar labels, square off the active page, bump survey-tool ([9f4b05b](https://github.com/madgeek-arc/observatory-ui/commit/9f4b05b78f911554693d975f6558f93c01995021))
+* **theme:** add uk-label-code tile and uk-eyebrow-small, bump survey-tool ([58ba34b](https://github.com/madgeek-arc/observatory-ui/commit/58ba34b51021ec05778a1250f23fc3d4cf591e15))
+
+
+### Bug Fixes
+
+* **country-pages:** compare the OA shares with the previous year ([fd2182c](https://github.com/madgeek-arc/observatory-ui/commit/fd2182c40a701b01cc46eabf96e0c0b4b1c6826f))
+* **country-pages:** show "Open Source Software" instead of "Open Software" ([32f17fd](https://github.com/madgeek-arc/observatory-ui/commit/32f17fd1905461e3b63d24171c338afe85665753))
+* **dev-proxy:** forward all Joomla asset paths used by the iframe pages ([03bc8e7](https://github.com/madgeek-arc/observatory-ui/commit/03bc8e707c81cc9e2775f8980fc0cc65f3b02430))
+* **explore:** apply the reviewer's comments on the Explore pages ([43a56ea](https://github.com/madgeek-arc/observatory-ui/commit/43a56ea7ae995c115fab36d7c58f0d296c30d91a))
+* **explore:** apply the reviewer's text and year corrections ([77760cd](https://github.com/madgeek-arc/observatory-ui/commit/77760cd84b2fd8a2668a694cb3126658f3a6d5f2))
+* **explore:** count survey amounts written like .2 in the sums ([471230d](https://github.com/madgeek-arc/observatory-ui/commit/471230dd66f2c0dae533d2507b403d32e4a16b16))
+* **explore:** finish the reviewer's wording fixes ([d2700b3](https://github.com/madgeek-arc/observatory-ui/commit/d2700b30596bfde790af3c559d6c9fb7979e10f0))
+* **explore:** put the area card icon and title on the same row ([20909fb](https://github.com/madgeek-arc/observatory-ui/commit/20909fbf5f536df28c7c3e2409b096f25b8a3aa4))
+* **explore:** stop the Licensing and Persistent Identifiers menu links from navigating ([77687e3](https://github.com/madgeek-arc/observatory-ui/commit/77687e365602ae5565771dc1d2c93bdaa1293602))
+* **footer:** point the country and resource registry links at real pages ([3999c4f](https://github.com/madgeek-arc/observatory-ui/commit/3999c4fb8b80d92f26fb83727657ecd0b87db2d7))
+* **nginx:** forward the original client scheme to upstreams ([706acc9](https://github.com/madgeek-arc/observatory-ui/commit/706acc99620162590134c3b0c84a5c0ae1922f1d))
+* **survey-years:** show the 2024 survey until 2025 data is published ([63d095a](https://github.com/madgeek-arc/observatory-ui/commit/63d095a5fc8433d812f8b43a02f90bd6b9388288))
+* **top-menu:** check the privacy policy once per group type ([960656e](https://github.com/madgeek-arc/observatory-ui/commit/960656eca002c9c2c812b95c827fd20910e0d85a))
+* use the "Investments in EOSC and Open Science" name on the home card and footer ([c9e3f7d](https://github.com/madgeek-arc/observatory-ui/commit/c9e3f7d434b2e7c3802e1850e1e86ffeb47be586))
+* **websocket:** stop reconnecting without a login session or access ([b703ff2](https://github.com/madgeek-arc/observatory-ui/commit/b703ff2a8fba5714ae7e62b3bc6971ba828a6bfc))
+
+
+### Performance Improvements
+
+* **home:** request page views only when the charts are shown ([f35fe1b](https://github.com/madgeek-arc/observatory-ui/commit/f35fe1b152ce2b04dd1d52479bd5a4c680c7d9f7))
+* update survey-tool for faster My Surveys and survey editor ([46b73ef](https://github.com/madgeek-arc/observatory-ui/commit/46b73ef07f6ec11df2581ae7c7ae61be32c19540))
+
 ## [4.5.0](https://github.com/madgeek-arc/observatory-ui/compare/4.4.0...4.5.0) (2026-11-03)
 
 
