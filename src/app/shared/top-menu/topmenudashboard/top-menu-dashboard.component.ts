@@ -11,8 +11,8 @@ import { PrivacyPolicyService } from "src/survey-tool/app/services/privacy-polic
 import { AcceptedPrivacyPolicy } from "src/survey-tool/app/domain/privacy-policy";
 import { UnreadMessages } from "src/messaging-system-ui/app/domain/messaging";
 import { MessagingWebsocketService } from "src/messaging-system-ui/services/messaging-websocket.service";
-import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
+import { EMPTY, Observable, Subject } from "rxjs";
+import { catchError, distinctUntilChanged, map, switchMap, takeUntil } from "rxjs/operators";
 import * as UIkit from 'uikit';
 
 @Component({
@@ -78,39 +78,17 @@ export class TopMenuDashboardComponent implements OnInit, AfterViewInit, OnDestr
       );
     // }
 
-    this.userService.currentStakeholder.pipe(takeUntil(this._destroyed)).subscribe(next => {
-      const current = !!next ? next : JSON.parse(sessionStorage.getItem('currentStakeholder'));
-      this.currentStakeholder.set(current);
-      if (current !== null) {
-        this.privacyPolicy.hasAcceptedPolicy(current.type).pipe(takeUntil(this._destroyed)).subscribe(
-          next => {
-            this.acceptedPrivacyPolicy.set(next);
-            if (!next.accepted) {
-              UIkit.modal('#consent-modal').show();
-            }
-          },
-          error => { console.error(error)},
-          () => {}
-        );
-      }
-    });
+    const stakeholder$ = this.userService.currentStakeholder.pipe(
+      map(next => !!next ? next : JSON.parse(sessionStorage.getItem('currentStakeholder')) as Stakeholder)
+    );
+    stakeholder$.pipe(takeUntil(this._destroyed)).subscribe(current => this.currentStakeholder.set(current));
+    this.checkPrivacyPolicy(stakeholder$);
 
-    this.userService.currentCoordinator.pipe(takeUntil(this._destroyed)).subscribe(next => {
-      const current = !!next ? next : JSON.parse(sessionStorage.getItem('currentCoordinator'));
-      this.currentCoordinator.set(current);
-      if (current !== null) {
-        this.privacyPolicy.hasAcceptedPolicy(current.type).pipe(takeUntil(this._destroyed)).subscribe(
-          next => {
-            this.acceptedPrivacyPolicy.set(next);
-            if (!next.accepted) {
-              UIkit.modal('#consent-modal').show();
-            }
-          },
-          error => { console.error(error)},
-          () => {}
-        );
-      }
-    });
+    const coordinator$ = this.userService.currentCoordinator.pipe(
+      map(next => !!next ? next : JSON.parse(sessionStorage.getItem('currentCoordinator')) as Coordinator)
+    );
+    coordinator$.pipe(takeUntil(this._destroyed)).subscribe(current => this.currentCoordinator.set(current));
+    this.checkPrivacyPolicy(coordinator$);
 
     this.userService.currentAdministrator.pipe(takeUntil(this._destroyed)).subscribe(next => {
       this.currentAdministrator.set(!!next ? next : JSON.parse(sessionStorage.getItem('currentAdministrator')));
@@ -128,6 +106,26 @@ export class TopMenuDashboardComponent implements OnInit, AfterViewInit, OnDestr
           () => {}
         );
       }*/
+    });
+  }
+
+  /** Asks for consent when the privacy policy of the group's type is not accepted. Checked once while the type stays the same. */
+  private checkPrivacyPolicy(group$: Observable<Stakeholder | Coordinator | null>) {
+    group$.pipe(
+      map(group => group?.type ?? null),
+      distinctUntilChanged(),
+      switchMap(type => type === null ? EMPTY : this.privacyPolicy.hasAcceptedPolicy(type).pipe(
+        catchError(error => {
+          if (error.status !== 404) console.error(error); // 404: this type has no privacy policy
+          return EMPTY;
+        })
+      )),
+      takeUntil(this._destroyed)
+    ).subscribe(next => {
+      this.acceptedPrivacyPolicy.set(next);
+      if (!next.accepted) {
+        UIkit.modal('#consent-modal').show();
+      }
     });
   }
 
