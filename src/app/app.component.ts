@@ -1,6 +1,6 @@
 import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgStyle } from '@angular/common';
-import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, Router, RouterOutlet } from "@angular/router";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { filter, map, startWith } from "rxjs/operators";
 import { AuthenticationService } from "../survey-tool/app/services/authentication.service";
@@ -30,11 +30,16 @@ export class AppComponent {
 
   private currentUrl = toSignal(
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
+      // A first navigation that fails or is cancelled still leaves the page with an address
+      filter(event => event instanceof NavigationEnd || event instanceof NavigationCancel
+        || event instanceof NavigationError || event instanceof NavigationSkipped),
       map(() => this.router.url),
-      startWith(this.router.url)
+      startWith(this.router.navigated ? this.router.url : null)
     )
   );
+
+  /** The layout depends on the address, and switching it after the page is created would create the page again */
+  hasNavigated = computed(() => this.currentUrl() !== null);
 
   isContributionsDashboardRoute = computed(() =>
     this.currentUrl()?.startsWith('/contributions')
