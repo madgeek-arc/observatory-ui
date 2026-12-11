@@ -13,6 +13,9 @@ type CleanOptions = {
   removeUndefined?: boolean; // optional extra
 };
 
+/** The fields that documents can be filtered by */
+const FACETS = ['language', 'country', 'tags', 'status'];
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,6 +31,7 @@ export class ResourceRegistryService {
     searchQuery = searchQuery.append('from', from.toString());
     searchQuery = searchQuery.append('quantity', quantity.toString());
     searchQuery = searchQuery.append('order', 'asc');
+    searchQuery = searchQuery.appendAll({browseBy: FACETS});
     if (!isAdminPage) {
       searchQuery = searchQuery.append('status', 'APPROVED');
     }
