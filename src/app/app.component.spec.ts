@@ -23,6 +23,12 @@ class PageComponent {
 class DashboardStubComponent {}
 
 describe('AppComponent', () => {
+  const create = () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.autoDetectChanges();
+    return fixture;
+  };
+
   beforeEach(() => {
     pagesCreated = 0;
     const state = Object.fromEntries(['isMobile', 'isOpen', 'hasHeader', 'showFooter'].map(name => [name, new BehaviorSubject(false)]));
@@ -43,8 +49,7 @@ describe('AppComponent', () => {
     ['/contributions/co-a', 1],
     ['/home', 0]
   ])('creates the page at %s once, in its own layout', async (url, dashboards) => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.autoDetectChanges();
+    const fixture = create();
 
     await TestBed.inject(Router).navigateByUrl(url);
     await fixture.whenStable();
@@ -52,5 +57,16 @@ describe('AppComponent', () => {
     expect(pagesCreated).toBe(1);
     expect(fixture.nativeElement.querySelectorAll('app-contributions-dashboard')).toHaveLength(dashboards);
     expect(fixture.nativeElement.querySelectorAll('app-test-page')).toHaveLength(1);
+  });
+
+  it('shows the page area when the first navigation fails', async () => {
+    const fixture = create();
+    const router = TestBed.inject(Router);
+    router.resetConfig([{ path: 'broken', loadComponent: () => Promise.reject(new Error('missing chunk')) }]);
+
+    await expect(router.navigateByUrl('/broken')).rejects.toThrow('missing chunk');
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelectorAll('router-outlet')).toHaveLength(1);
   });
 });
