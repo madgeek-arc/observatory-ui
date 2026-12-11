@@ -68,7 +68,7 @@ export class CoordinatorHomeComponent implements OnInit {
 
   private surveyRawData$ = this.coordinator$.pipe(
     tap(() => this.loadingResults.set(true)),
-    switchMap(group => this.surveyService.getSurveys('type', group.type).pipe(
+    switchMap(group => this.surveyService.getSurveySummaries({ type: group.type }).pipe(
       // Use map to handle the empty/null check gracefully
       map(res => (res && res.results && res.results.length > 0) ? res.results[0] : null),
       tap(latestSurvey => this.hasSurvey.set(!!latestSurvey)),

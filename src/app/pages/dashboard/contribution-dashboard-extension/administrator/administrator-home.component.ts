@@ -66,7 +66,7 @@ export class AdministratorHomeComponent implements OnInit {
 
   private surveyRawData$ = this.administrator$.pipe(
     tap(() => this.loadingResults.set(true)),
-    switchMap(group => this.surveyService.getSurveys('type', group.type).pipe(
+    switchMap(group => this.surveyService.getSurveySummaries({ type: group.type }).pipe(
       map(res => (res && res.results && res.results.length > 0) ? res.results[0] : null),
       tap(latestSurvey => this.hasSurvey.set(!!latestSurvey)),
       switchMap(latestSurvey => {

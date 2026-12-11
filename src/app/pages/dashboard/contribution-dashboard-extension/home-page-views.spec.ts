@@ -42,7 +42,7 @@ describe('page views of the Home pages', () => {
         { provide: StakeholdersService, useValue: stakeholdersService },
         {
           provide: SurveyService, useValue: {
-            getSurveys: () => of({ results: surveys }),
+            getSurveySummaries: () => of({ results: surveys }),
             getSurveyEntries: (parameters: { key: string, values: string[] }[]) => {
               const group = parameters.find(parameter => parameter.key === 'groupId')!.values[0];
               return of({ results: answered.includes(group) ? [{ surveyAnswerId: 'answer' }] : [] });
