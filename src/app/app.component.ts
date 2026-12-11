@@ -32,9 +32,12 @@ export class AppComponent {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(() => this.router.url),
-      startWith(this.router.url)
+      startWith(this.router.navigated ? this.router.url : null)
     )
   );
+
+  /** The layout depends on the address, and switching it after the page is created would create the page again */
+  hasNavigated = computed(() => this.currentUrl() !== null);
 
   isContributionsDashboardRoute = computed(() =>
     this.currentUrl()?.startsWith('/contributions')
