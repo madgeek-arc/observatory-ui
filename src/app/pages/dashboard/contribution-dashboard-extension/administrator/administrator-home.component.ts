@@ -4,10 +4,10 @@ import {Administrator} from "src/survey-tool/app/domain/userInfo";
 import {UserService} from "src/survey-tool/app/services/user.service";
 import {ActivatedRoute} from "@angular/router";
 import {StakeholdersService} from "src/survey-tool/app/services/stakeholders.service";
-import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
+import {takeUntilDestroyed, toObservable, toSignal} from "@angular/core/rxjs-interop";
 import {SurveyService} from "src/survey-tool/app/services/survey.service";
 import {Observable, of} from "rxjs";
-import {catchError, filter, map, shareReplay, switchMap, tap} from "rxjs/operators";
+import {catchError, filter, map, shareReplay, switchMap, take, tap} from "rxjs/operators";
 import { StackedColumnComponent } from "src/app/shared/charts/stacked-column-chart/stacked-column.component";
 import {NgSelectModule} from "@ng-select/ng-select";
 import {FormsModule} from "@angular/forms";
@@ -44,6 +44,10 @@ export class AdministratorHomeComponent implements OnInit {
   selectedCountry = signal('');
   countries = signal<string[]>([]);
 
+  /** The charts are only shown for a group that has a survey. */
+  private hasSurvey = signal(false);
+  private surveyFound$ = toObservable(this.hasSurvey).pipe(filter(Boolean), take(1));
+
   private administrator$ = this.route.params.pipe(
     map(params => params['id'] as string),
     filter(id => !!id),
@@ -64,6 +68,7 @@ export class AdministratorHomeComponent implements OnInit {
     tap(() => this.loadingResults.set(true)),
     switchMap(group => this.surveyService.getSurveys('type', group.type).pipe(
       map(res => (res && res.results && res.results.length > 0) ? res.results[0] : null),
+      tap(latestSurvey => this.hasSurvey.set(!!latestSurvey)),
       switchMap(latestSurvey => {
         if (!latestSurvey) return of({ name: '', results: [] });
 
@@ -119,6 +124,12 @@ export class AdministratorHomeComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.surveyFound$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadPageViews());
+  }
+
+  private loadPageViews() {
     this.stakeholdersService.getExplorePageViews(6)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

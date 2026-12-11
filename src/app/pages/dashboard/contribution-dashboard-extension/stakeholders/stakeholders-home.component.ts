@@ -4,10 +4,10 @@ import { Stakeholder } from "src/survey-tool/app/domain/userInfo";
 import { UserService } from "src/survey-tool/app/services/user.service";
 import { ActivatedRoute, Router } from "@angular/router";
 import { StakeholdersService } from "src/survey-tool/app/services/stakeholders.service";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toObservable } from "@angular/core/rxjs-interop";
 import { SurveyService } from "src/survey-tool/app/services/survey.service";
 import { EMPTY, combineLatest} from "rxjs";
-import { switchMap } from "rxjs/operators";
+import { switchMap, tap } from "rxjs/operators";
 import { StackedColumnComponent } from "src/app/shared/charts/stacked-column-chart/stacked-column.component";
 import {DisplayEntries} from "src/survey-tool/app/domain/survey";
 import {MessagingSystemService} from "src/messaging-system-ui/services/messaging-system.service";
@@ -45,6 +45,10 @@ export class StakeholdersHomeComponent implements OnInit {
   viewSeries = signal<any[]>([]);
   totalViews = signal(0);
 
+  /** The open group, once it is known to have answers. The chart is only shown then. */
+  private answeredGroupId = signal<string | null>(null);
+  private answeredGroupId$ = toObservable(this.answeredGroupId);
+
 
   ngOnInit() {
     this.userService.currentStakeholder.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(next => {
@@ -54,13 +58,9 @@ export class StakeholdersHomeComponent implements OnInit {
         }
       });
 
-    this.route.params.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      switchMap(params => {
-        const id = params['id'];
-        if (!id) return EMPTY;
-        return this.stakeholdersService.getMonthlyViews(id);
-      })
+    this.answeredGroupId$.pipe(
+      switchMap(id => id ? this.stakeholdersService.getMonthlyViews(id) : EMPTY),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (res) => {
         console.log('--- Analytics Test Success ---');
@@ -107,7 +107,9 @@ export class StakeholdersHomeComponent implements OnInit {
           { key: 'sort', values: ['creation_date'] },
           { key: 'order', values: ['desc'] }
         ];
-        return this.surveyService.getSurveyEntries(urlParameters);
+        return this.surveyService.getSurveyEntries(urlParameters).pipe(
+          tap(res => this.answeredGroupId.set(res?.results?.length > 0 ? id : null))
+        );
       }),
       switchMap(res => {
         if (res?.results?.length > 0) {
