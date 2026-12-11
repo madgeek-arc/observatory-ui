@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { of } from "rxjs";
-import { catchError, map, switchMap } from "rxjs/operators";
+import { catchError, map, startWith, switchMap } from "rxjs/operators";
 import { CountryScope, ExploreIndicatorConfig, IndicatorFormat, IndicatorRenderStyle, IndicatorView, RenderStyle, TimeScope } from "../../../domain/explore-indicators";
 import { CustomSearchService } from "../custom-search/services/custom-search.service";
 import { formatIfNumber } from "../../../domain/format-indicator-value";
@@ -247,7 +247,10 @@ export class IndicatorCard {
     countryScope: 'ALL_COUNTRIES',
     yearFrom: this.customSearchService.startYear(),
     yearTo: this.customSearchService.endYear(),
-    aggregations: this.requestedAggregations()
+    aggregations: this.requestedAggregations(),
+    // A chart in counts or € gets the statistics in that unit; otherwise the backend's default
+    // (shares for indicators broken down into shares).
+    ...(this.chartShowsShares() ? {} : { basis: 'VALUE' as const })
   } as const));
 
   /** The backend's per-year all-countries values, undefined when nothing is ticked (or still loading),
@@ -261,9 +264,10 @@ export class IndicatorCard {
           : this.customSearchService.getPresetStatistics(id, params).pipe(
               map(response => {
                 const block = response.statistics.find(b => b.kind === 'ACROSS_COUNTRIES');
-                return { series: block?.data ?? [], dimensions: block?.dimensions ?? [] };
+                return { series: block?.data ?? [], dimensions: block?.dimensions ?? [], basis: block?.note?.basis };
               }),
-              catchError(() => of('failed' as const))
+              catchError(() => of('failed' as const)),
+              startWith('loading' as const)
             )
       )
     )
@@ -272,10 +276,19 @@ export class IndicatorCard {
   /** True when the footer's call failed, so the footer can say so instead of disappearing. */
   readonly allCountriesFailed = computed(() => this.allCountries() === 'failed');
 
+  /** True while the EU average / median call is in flight. */
+  readonly allCountriesLoading = computed(() => this.allCountries() === 'loading');
+
+  /** What the loading line names: only the ticked statistics (the call fetches both anyway). */
+  readonly loadingLabel = computed(() => {
+    const labels: Record<string, string> = { AVG: 'EU average', MEDIAN: 'EU median' };
+    return this.aggregations().map(statistic => labels[statistic]).join(' and ');
+  });
+
   /** The answer itself, or undefined when there is none (not ticked, loading, or failed). */
   private readonly allCountriesAnswer = computed(() => {
     const allCountries = this.allCountries();
-    return allCountries === 'failed' ? undefined : allCountries;
+    return allCountries === 'failed' || allCountries === 'loading' ? undefined : allCountries;
   });
 
   /** Take the list from the answer.
@@ -316,21 +329,13 @@ export class IndicatorCard {
     const categoryLabel = (categoryCode: string) =>
       this.breakdownMembers()?.find(categoryMember => categoryMember.code === categoryCode)?.label ?? categoryCode;
 
-    // When the chart shows shares, the EU average is shown as a share too: AVG of the category / sum of the
-    // AVGs of all categories × 100. Every average holds all countries, so this is the EU-wide share.
-    // The median stays a count: each category's median comes from a different country.
-    const averageTotal = allCountries.series
-      .filter(entry => entry.dimensions['period'] === year && entry.dimensions['aggregation'] === 'AVG')
-      .reduce((sum, entry) => sum + (typeof entry.value === 'number' ? entry.value : 0), 0);
-    const showAverageAsShare = this.chartShowsShares() && !!categoryDimension && averageTotal > 0;
-
+    // basis 'VALUE': the statistics are in the view's own unit (counts, €); otherwise they are shares in %.
+    const valueFormat: IndicatorFormat = allCountries.basis === 'VALUE' ? this.format() : 'percentage';
     const formattedValue = (statistic: string, categoryCode?: string) => {
       const value = endYearEntries.find(entry =>
         entry.dimensions['aggregation'] === statistic
         && (!categoryCode || entry.dimensions[categoryDimension] === categoryCode))?.value;
-      return statistic === 'AVG' && showAverageAsShare && typeof value === 'number'
-        ? formatIfNumber(value / averageTotal * 100, 'percentage')
-        : formatIfNumber(value, this.format());
+      return formatIfNumber(value, valueFormat);
     };
     const rowTitles: Record<string, string> = { AVG: 'EU Average', MEDIAN: 'EU Median' };
     const rows = this.aggregations()   // ticked AND supported
@@ -380,7 +385,7 @@ export class IndicatorCard {
   );
 
   /** True when the chart shown turns the values into % of the total (see FOOTER_VALUE_MODE_BY_CARD_VIEW),
-   *  so the footer shows the EU average as a share too. */
+   *  so the footer asks for the backend's shares; otherwise it asks for basis=VALUE. */
   private readonly chartShowsShares = computed(() => {
     const cardViewKind = this.cardViewKind();
     if (!cardViewKind) {

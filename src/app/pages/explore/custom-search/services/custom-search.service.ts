@@ -3,7 +3,7 @@ import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {environment} from "../../../../../environments/environment";
 import {HttpClient} from "@angular/common/http";
 import {Observable, of} from "rxjs";
-import { ExploreIndicatorConfig} from "../../../../domain/explore-indicators";
+import { ExploreIndicatorConfig } from "../../../../domain/explore-indicators";
 import {catchError, filter, map, startWith, switchMap, scan, timeout} from "rxjs/operators";
 import { IndicatorRequestPriority, IndicatorRequestScheduler } from "./indicator-request-scheduler.service";
 
@@ -33,9 +33,13 @@ export interface IndicatorQueryResponse {
 
 /** One block of GET /indicators/presets/{id}/statistics. ACROSS_COUNTRIES holds AVG/MEDIAN/MIN/MAX
  *  over the per-country values; its dimensions always have period and aggregation, plus the selector
- *  dimension (e.g. accessStatus) for indicators that have one. */
+ *  dimension (e.g. accessStatus) for indicators that have one. For share indicators (note.basis 'SHARE')
+ *  each country's value is first its share in % of its own total, so the values arrive as percentages. */
 export interface StatisticsBlock {
   kind: 'ACROSS_COUNTRIES' | 'WHOLE_SCOPE';
+  /** basis 'SHARE': each country's value was first turned into its share in % of its own total;
+   *  'VALUE': the statistics are in the indicator's own unit (counts, €). */
+  note?: { basis?: 'SHARE' | 'VALUE' };
   dimensions: string[];
   data: { dimensions: Record<string, string>; value: number | null; memberCount?: number; extremeMember?: string }[];
 }
@@ -143,7 +147,11 @@ export class CustomSearchService {
    *  Goes through the same scheduler as queryIndicator, so it shares its 5-call limit and dedup. */
   getPresetStatistics(
     id: string,
-    params: { countryScope: 'ALL_COUNTRIES' | 'SELECTED_COUNTRIES'; yearFrom: number; yearTo: number; aggregations: string[] }
+    params: {
+      countryScope: 'ALL_COUNTRIES' | 'SELECTED_COUNTRIES'; yearFrom: number; yearTo: number; aggregations: string[];
+      /** 'VALUE': the statistics in the indicator's own unit (counts, €) instead of each country's share. */
+      basis?: 'VALUE';
+    }
   ): Observable<PresetStatistics> {
     return this.scheduler.schedule(
       `${id}|statistics|${JSON.stringify(params)}`,
