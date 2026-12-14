@@ -236,7 +236,7 @@
                       </div>
                     </li>
                     <li aria-hidden="true" class="" style="animation-duration: 200ms;">
-                      <div class="uk-margin-medium-top">
+                      <div class="uk-margin-medium-top uk-overflow-auto">
                         <table class="uk-table uk-table-divider uk-table-striped uk-text-small">
                           <thead>
                           <tr>
@@ -263,7 +263,7 @@
                       </div>
                     </li>
                     <li aria-hidden="true" class="" style="animation-duration: 200ms;">
-                      <div class="uk-margin-medium-top">
+                      <div class="uk-margin-medium-top uk-overflow-auto">
                         <table class="uk-table uk-table-divider uk-table-striped uk-text-small">
                           <thead>
                           <tr>
@@ -296,7 +296,7 @@
                     </li>
                     @if (documentData().references) {
                       <li aria-hidden="true" class="" style="animation-duration: 200ms;">
-                        <div class="uk-margin-medium-top">
+                        <div class="uk-margin-medium-top uk-overflow-auto">
                           <table class="uk-table uk-table-divider uk-text-small">
                             <thead>
                             <tr>
@@ -334,7 +334,7 @@
                     }
                     @if (documentData().docInfo?.links) {
                       <li aria-hidden="true" class="" style="animation-duration: 200ms;">
-                        <div class="uk-margin-medium-top">
+                        <div class="uk-margin-medium-top uk-overflow-auto">
                           <table class="uk-table uk-table-divider uk-table-striped uk-text-small">
                             <thead>
                             <tr>
@@ -361,29 +361,31 @@
                         </div>
                         <div class="uk-margin-medium-top">
                           <h6>Other Links</h6>
-                          <table class="uk-table uk-table-divider uk-table-striped uk-text-small">
-                            <thead>
-                            <tr>
-                              <th>Name</th>
-                              <th>PID</th>
-                              <th>Type</th>
-                              <th>URL</th>
-                              <th>Description</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                              @for (link of documentData().docInfo.otherLinks; track $index) {
-                                <tr>
-                                  <td>{{ link.name }}</td>
-                                  <td>{{ link.pid }}</td>
-                                  <td>{{ link.type }}</td>
-                                  <td>{{ link.url }}</td>
-                                  <td>{{ link.description }}</td>
-                                </tr>
-                              }
-                            <tr>
-                            </tbody>
-                          </table>
+                          <div class="uk-overflow-auto">
+                            <table class="uk-table uk-table-divider uk-table-striped uk-text-small">
+                              <thead>
+                              <tr>
+                                <th>Name</th>
+                                <th>PID</th>
+                                <th>Type</th>
+                                <th>URL</th>
+                                <th>Description</th>
+                              </tr>
+                              </thead>
+                              <tbody>
+                                @for (link of documentData().docInfo.otherLinks; track $index) {
+                                  <tr>
+                                    <td>{{ link.name }}</td>
+                                    <td>{{ link.pid }}</td>
+                                    <td>{{ link.type }}</td>
+                                    <td>{{ link.url }}</td>
+                                    <td>{{ link.description }}</td>
+                                  </tr>
+                                }
+                              <tr>
+                              </tbody>
+                            </table>
+                          </div>
                         </div>
                       </li>
                     }
