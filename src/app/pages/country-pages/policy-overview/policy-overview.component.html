@@ -72,28 +72,30 @@
           @if (table().length) {
             <div>
               <div class="uk-card uk-card-default uk-card-body visualisation-card">
-                <table class="uk-table uk-table-divider uk-table-small uk-table-middle">
-                  <thead>
-                  <tr>
-                    <th></th>
-                    <th class="uk-text-center">NATIONAL POLICY</th>
-                    <th class="uk-text-center">FINANCIAL STRATEGY</th>
-                  </tr>
-                  </thead>
-                  <tbody>
-                    @for (row of table(); track row) {
-                      <tr>
-                        <td class="uk-text-left uk-text-bold">{{ row.OSArea }}</td>
-                        <td
-                          [ngClass]="{'valueTrue': row.nationalPolicy === 'Yes', 'valueFalse': row.nationalPolicy === 'No', 'valueNotAvailable': row.nationalPolicy === undefined}">
-                        </td>
-                        <td
-                          [ngClass]="{'valueTrue': row.financialStrategy === 'Yes', 'valueFalse': row.financialStrategy === 'No', 'valueNotAvailable': row.financialStrategy === undefined}">
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+                <div class="uk-overflow-auto">
+                  <table class="uk-table uk-table-divider uk-table-small uk-table-middle">
+                    <thead>
+                    <tr>
+                      <th></th>
+                      <th class="uk-text-center">NATIONAL POLICY</th>
+                      <th class="uk-text-center">FINANCIAL STRATEGY</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of table(); track row) {
+                        <tr>
+                          <td class="uk-text-left uk-text-bold">{{ row.OSArea }}</td>
+                          <td
+                            [ngClass]="{'valueTrue': row.nationalPolicy === 'Yes', 'valueFalse': row.nationalPolicy === 'No', 'valueNotAvailable': row.nationalPolicy === undefined}">
+                          </td>
+                          <td
+                            [ngClass]="{'valueTrue': row.financialStrategy === 'Yes', 'valueFalse': row.financialStrategy === 'No', 'valueNotAvailable': row.financialStrategy === undefined}">
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
                 <div class="uk-width-1-1 uk-flex uk-flex-center uk-margin-top">
                   <p><span class="uk-text-bold">Data source:</span>
                     Survey on National Contributions to EOSC and Open Science {{ year() }}.
