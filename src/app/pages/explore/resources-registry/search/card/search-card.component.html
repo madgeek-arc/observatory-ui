@@ -1,5 +1,15 @@
 @for (doc of documents(); track $index) {
   <div class="uk-card uk-card-default uk-margin-bottom" [attr.id]="'card-' + doc.result.id">
+    @if (isAdminPage()) {
+      <div class="uk-flex uk-flex-right uk-padding-small uk-padding-remove-bottom">
+        <div class="uk-label"
+             [class.uk-label-success]="doc.result.status === 'APPROVED'"
+             [class.uk-label-danger]="doc.result.status === 'REJECTED'"
+             [class.uk-label-warning]="doc.result.status === 'PENDING'">
+          {{ doc.result.status }}
+        </div>
+      </div>
+    }
     <div class="uk-card-body">
       @if (alertStates[doc.result.id]) {
         <div class="uk-margin-small-bottom uk-animation-fade">
@@ -7,13 +17,6 @@
                data-uk-alert>
             <a class="uk-alert-close" data-uk-close></a>
             <p>{{ alertStates[doc.result.id].message }}</p>
-          </div>
-        </div>
-      }
-      @if (isAdminPage()) {
-        <div class="uk-flex uk-flex-right uk-margin-bottom">
-          <div [ngClass]="{'uk-label-success': doc.result.status === 'APPROVED','uk-label-danger': doc.result.status === 'REJECTED','uk-label-warning': doc.result.status === 'PENDING'}">
-            {{ doc.result.status }}
           </div>
         </div>
       }
@@ -83,7 +86,7 @@
           </div>
         }
         @if (doc.result.docInfo?.shortDescription) {
-          <p [title]="doc.result.docInfo?.shortDescription?.generated ? 'This description is AI-generated' : null">
+          <p [attr.title]="doc.result.docInfo?.shortDescription?.generated ? 'This description is AI-generated' : null">
             @if (doc.result.docInfo?.shortDescription?.generated) {
               <span class="material-symbols-outlined" style="font-size: 16px">star_shine</span>
             }
