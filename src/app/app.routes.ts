@@ -16,12 +16,6 @@ import { ReportCreationComponent } from "./pages/report-creation/report-creation
 import {
   StakeholdersHomeComponent
 } from "./pages/dashboard/contribution-dashboard-extension/stakeholders/stakeholders-home.component";
-import {
-  CoordinatorHomeComponent
-} from "./pages/dashboard/contribution-dashboard-extension/coordinators/coordinator-home.component";
-import {
-  AdministratorHomeComponent
-} from "./pages/dashboard/contribution-dashboard-extension/administrator/administrator-home.component";
 import { NewsAndStoriesComponent } from "./pages/dashboard/contribution-dashboard-extension/news-and-stories/news-and-stories.component";
 
 export const routes: Routes = [
@@ -101,13 +95,15 @@ export const routes: Routes = [
   },
   {
     path: 'contributions/:id/coordinator',
-    component: CoordinatorHomeComponent,
-    canActivate: [AuthGuard]
+    loadComponent: () => import('./pages/dashboard/contribution-dashboard-extension/group-home/group-home.component').then(m => m.GroupHomeComponent),
+    canActivate: [AuthGuard],
+    data: { groupRole: 'coordinator' }
   },
   {
     path: 'contributions/:id/administrator',
-    component: AdministratorHomeComponent,
-    canActivate: [AuthGuard]
+    loadComponent: () => import('./pages/dashboard/contribution-dashboard-extension/group-home/group-home.component').then(m => m.GroupHomeComponent),
+    canActivate: [AuthGuard],
+    data: { groupRole: 'administrator' }
   },
   {
     path: 'reportExport',
