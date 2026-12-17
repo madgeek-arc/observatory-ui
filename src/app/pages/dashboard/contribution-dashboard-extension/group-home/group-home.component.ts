@@ -1,6 +1,6 @@
 import {Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy} from "@angular/core";
 import {CommonModule} from "@angular/common";
-import {Administrator} from "src/survey-tool/app/domain/userInfo";
+import {Administrator, Coordinator} from "src/survey-tool/app/domain/userInfo";
 import {UserService} from "src/survey-tool/app/services/user.service";
 import {ActivatedRoute} from "@angular/router";
 import {StakeholdersService} from "src/survey-tool/app/services/stakeholders.service";
@@ -11,17 +11,20 @@ import {catchError, filter, map, shareReplay, switchMap, take, tap} from "rxjs/o
 import { StackedColumnComponent } from "src/app/shared/charts/stacked-column-chart/stacked-column.component";
 import {NgSelectModule} from "@ng-select/ng-select";
 import {FormsModule} from "@angular/forms";
+import { colors } from "src/app/domain/chart-color-palette";
+
 
 
 @Component({
-  selector: "app-administrator-home",
-  templateUrl: "administrator-home.component.html",
+  selector: "app-group-home",
+  templateUrl: "group-home.component.html",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, StackedColumnComponent, NgSelectModule, FormsModule],
 })
 
-export class AdministratorHomeComponent implements OnInit {
+/** The Home page of a coordinator or an administrator group. The route's `groupRole` says which. */
+export class GroupHomeComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private userService = inject(UserService);
@@ -48,25 +51,32 @@ export class AdministratorHomeComponent implements OnInit {
   private hasSurvey = signal(false);
   private surveyFound$ = toObservable(this.hasSurvey).pipe(filter(Boolean), take(1));
 
-  private administrator$ = this.route.params.pipe(
+  private readonly isAdministrator = this.route.snapshot.data['groupRole'] === 'administrator';
+
+  private group$ = this.route.params.pipe(
     map(params => params['id'] as string),
     filter(id => !!id),
-    switchMap((id: string): Observable<Administrator> => {
-      const storedJson = sessionStorage.getItem("currentAdministrator");
-      const storedGroup = storedJson ? (JSON.parse(storedJson) as Administrator) : null;
+    switchMap((id: string): Observable<Administrator | Coordinator> => {
+      const storedJson = sessionStorage.getItem(this.isAdministrator ? "currentAdministrator" : "currentCoordinator");
+      const storedGroup = storedJson ? (JSON.parse(storedJson) as Administrator | Coordinator) : null;
 
       if (storedGroup && storedGroup.id === id) {
         return of(storedGroup);
       }
-      return this.stakeholdersService.getAdministratorById(id);
+      return this.isAdministrator
+        ? this.stakeholdersService.getAdministratorById(id)
+        : this.stakeholdersService.getCoordinatorById(id);
     }),
-    tap(admin => this.userService.changeCurrentAdministrator(admin)),
+    tap(group => this.isAdministrator
+      ? this.userService.changeCurrentAdministrator(group)
+      : this.userService.changeCurrentCoordinator(group)),
     shareReplay(1)
   );
 
-  private surveyRawData$ = this.administrator$.pipe(
+  private surveyRawData$ = this.group$.pipe(
     tap(() => this.loadingResults.set(true)),
     switchMap(group => this.surveyService.getSurveySummaries({ type: group.type }).pipe(
+      // Use map to handle the empty/null check gracefully
       map(res => (res && res.results && res.results.length > 0) ? res.results[0] : null),
       tap(latestSurvey => this.hasSurvey.set(!!latestSurvey)),
       switchMap(latestSurvey => {
@@ -142,7 +152,7 @@ export class AdministratorHomeComponent implements OnInit {
             name: 'Page Views',
             type: 'column',
             data: finalValues,
-            color: '#11a18d',
+            color: colors[0],
             showInLegend: false
           }]);
           this.totalExploreViews.set(finalValues.reduce((a, b) => a + b, 0));
@@ -178,7 +188,7 @@ export class AdministratorHomeComponent implements OnInit {
             name: 'Page Views',
             type: 'column',
             data: finalValues,
-            color: '#3498db',
+            color: colors[0],
             showInLegend: false
           }]);
           this.totalCountryViews.set(finalValues.reduce((a, b) => a + b, 0));

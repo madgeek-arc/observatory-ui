@@ -6,14 +6,15 @@ import { MessagingSystemService } from 'src/messaging-system-ui/services/messagi
 import { StakeholdersService } from 'src/survey-tool/app/services/stakeholders.service';
 import { SurveyService } from 'src/survey-tool/app/services/survey.service';
 import { UserService } from 'src/survey-tool/app/services/user.service';
-import { AdministratorHomeComponent } from './administrator/administrator-home.component';
-import { CoordinatorHomeComponent } from './coordinators/coordinator-home.component';
+import { GroupHomeComponent } from './group-home/group-home.component';
 import { StakeholdersHomeComponent } from './stakeholders/stakeholders-home.component';
 
 const views = { pageviewsPerMonth: { 'November 2026': 2, 'December 2026': 3 } };
 
 describe('page views of the Home pages', () => {
   let params: BehaviorSubject<{ id: string }>;
+  /** The route data, which carries the `groupRole` of the group Home page. */
+  let data: { groupRole?: string };
   let surveys: object[];
   /** The ids of the groups that have answers. */
   let answered: string[];
@@ -32,11 +33,12 @@ describe('page views of the Home pages', () => {
     vi.clearAllMocks();
     sessionStorage.clear();
     params = new BehaviorSubject({ id: 'sh-a-GR' });
+    data = {};
     surveys = [];
     answered = [];
     TestBed.configureTestingModule({
       providers: [
-        { provide: ActivatedRoute, useValue: { params } },
+        { provide: ActivatedRoute, useValue: { params, snapshot: { data } } },
         { provide: Router, useValue: {} },
         { provide: MessagingSystemService, useValue: { getInbox: () => NEVER } },
         { provide: StakeholdersService, useValue: stakeholdersService },
@@ -70,9 +72,22 @@ describe('page views of the Home pages', () => {
   }
 
   describe.each([
-    ['administrator', AdministratorHomeComponent as Type<AdministratorHomeComponent | CoordinatorHomeComponent>],
-    ['coordinator', CoordinatorHomeComponent as Type<AdministratorHomeComponent | CoordinatorHomeComponent>],
-  ])('%s', (_name, component) => {
+    ['administrator', 'getAdministratorById', 'getCoordinatorById'],
+    ['coordinator', 'getCoordinatorById', 'getAdministratorById'],
+  ] as const)('%s', (role, ownRequest, otherRequest) => {
+    const component = GroupHomeComponent;
+
+    beforeEach(() => {
+      data.groupRole = role;
+    });
+
+    it('loads the group of its own role', () => {
+      open(component);
+
+      expect(stakeholdersService[ownRequest]).toHaveBeenCalledExactlyOnceWith('sh-a-GR');
+      expect(stakeholdersService[otherRequest]).not.toHaveBeenCalled();
+    });
+
     it('are not requested without a survey', () => {
       open(component);
 
