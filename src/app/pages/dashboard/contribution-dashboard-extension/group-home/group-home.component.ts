@@ -12,6 +12,8 @@ import { StackedColumnComponent } from "src/app/shared/charts/stacked-column-cha
 import {NgSelectModule} from "@ng-select/ng-select";
 import {FormsModule} from "@angular/forms";
 import { colors } from "src/app/domain/chart-color-palette";
+import { PageContentComponent } from "src/survey-tool/app/shared/page-content/page-content.component";
+import { SidebarMobileToggleComponent } from "src/survey-tool/app/shared/dashboard-side-menu/mobile-toggle/sidebar-mobile-toggle.component";
 
 
 
@@ -20,7 +22,8 @@ import { colors } from "src/app/domain/chart-color-palette";
   templateUrl: "group-home.component.html",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, StackedColumnComponent, NgSelectModule, FormsModule],
+  imports: [CommonModule, StackedColumnComponent, NgSelectModule, FormsModule,
+            PageContentComponent, SidebarMobileToggleComponent],
 })
 
 /** The Home page of a coordinator or an administrator group. The route's `groupRole` says which. */
